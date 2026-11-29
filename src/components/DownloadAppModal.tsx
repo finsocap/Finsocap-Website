@@ -2,7 +2,7 @@ import { X, Smartphone, CheckCircle2, ShieldCheck, IndianRupee, Download } from 
 import { useAppModal } from "../context/AppModalContext";
 
 const PARTNER_APP_URL =
-  import.meta.env.VITE_PARTNER_APP_URL || "https://play.google.com/store/apps/details?id=com.finsocap.partner";
+  import.meta.env.VITE_PARTNER_APP_URL || "https://github.com/finsocap/Finsocap-Website/releases/download/v1.0.0/finsocap.apk";
 
 export default function DownloadAppModal() {
   const { isOpen, selectedService, closeDownloadModal } = useAppModal();
