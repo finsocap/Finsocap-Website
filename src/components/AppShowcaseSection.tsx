@@ -286,12 +286,12 @@ export default function AppShowcaseSection() {
             </div>
 
             {/* Center Pinned iPhone Mockup */}
-            <div className="relative mx-auto inline-flex items-center justify-center h-[76dvh] max-h-[720px] w-auto shrink-0 select-none">
+            <div className="relative mx-auto h-[76dvh] max-h-[720px] aspect-[9/19.5] shrink-0 select-none">
               <PhoneScreenStack smoothProgress={smoothProgress} />
               <img
                 src="/images/showcase/phone-frame.png"
                 alt="iPhone Frame"
-                className="relative z-30 block h-full w-auto object-contain pointer-events-none drop-shadow-2xl"
+                className="relative z-30 w-full h-full object-contain pointer-events-none drop-shadow-2xl"
               />
             </div>
 
@@ -333,12 +333,12 @@ export default function AppShowcaseSection() {
 
           {/* TABLET (768px–1023px): 2-Column Stage */}
           <div className="hidden md:grid lg:hidden md:grid-cols-[1.05fr_0.95fr] items-center justify-center gap-6 px-2 w-full">
-            <div className="relative mx-auto inline-flex items-center justify-center h-[66dvh] w-auto shrink-0 select-none">
+            <div className="relative mx-auto h-[66dvh] aspect-[9/19.5] shrink-0 select-none">
               <PhoneScreenStack smoothProgress={smoothProgress} />
               <img
                 src="/images/showcase/phone-frame.png"
                 alt="iPhone Frame"
-                className="relative z-30 block h-full w-auto object-contain pointer-events-none drop-shadow-xl"
+                className="relative z-30 w-full h-full object-contain pointer-events-none drop-shadow-xl"
               />
             </div>
 
@@ -371,12 +371,12 @@ export default function AppShowcaseSection() {
           {/* MOBILE (<768px): Pinned Vertical Split Stage */}
           <div className="flex md:hidden flex-col items-center justify-center gap-3 h-full py-2 overflow-hidden">
             <div className="flex-1 min-h-0 w-full flex items-center justify-center">
-              <div className="relative inline-flex items-center justify-center h-full max-h-[56dvh] w-auto shrink-0 select-none">
+              <div className="relative h-full max-h-[56dvh] aspect-[9/19.5] shrink-0 select-none">
                 <PhoneScreenStack smoothProgress={smoothProgress} />
                 <img
                   src="/images/showcase/phone-frame.png"
                   alt="iPhone Frame"
-                  className="relative z-30 block h-full w-auto object-contain pointer-events-none drop-shadow-xl"
+                  className="relative z-30 w-full h-full object-contain pointer-events-none drop-shadow-xl"
                 />
                 {/* Compact Floating Looping Pill */}
                 <motion.div
