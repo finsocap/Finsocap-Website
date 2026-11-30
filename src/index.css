@@ -1,11 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
 @import "tailwindcss";
 
 :root {
   --background: #ffffff;
-  --foreground: #1e293b;
-  --brand-primary: #1a2b5b;
-  --brand-accent: #0d9488;
+  --foreground: #0f172a;
+  --brand-primary: #4f46e5;
+  --brand-accent: #14b8a6;
   --brand-emerald: #10b981;
 }
 
@@ -16,6 +16,12 @@ html {
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  letter-spacing: -0.025em;
 }
 

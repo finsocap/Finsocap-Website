@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   BadgeCheck,
@@ -26,6 +27,7 @@ import {
 } from "lucide-react";
 import { fetchPublicServices, PublicService } from "../services/api";
 import { useAppModal } from "../context/AppModalContext";
+import AppShowcaseSection from "../components/AppShowcaseSection";
 
 const PARTNER_PERSONAS = [
   {
@@ -213,6 +215,8 @@ export default function HomePage() {
   const netSettlement = totalBilling - monthlyProfit;
   const annualProfit = monthlyProfit * 12;
 
+  const [leadInput, setLeadInput] = useState("");
+
   useEffect(() => {
     let mounted = true;
     fetchPublicServices().then((data) => {
@@ -240,165 +244,164 @@ export default function HomePage() {
   }, [services, activeCategory]);
 
   return (
-    <div className="bg-[#f8fafc] text-[#0f172a]">
-      {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#1e3a8a] text-white">
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top_right,#60a5fa,transparent_45%)]" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10">
-          <div className="grid lg:grid-cols-12 gap-12 items-center">
-            {/* Left Column */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-bold tracking-wide text-blue-200">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                India's Trusted B2B2C Financial & Business Services Network
+    <div className="bg-white text-[#0f172a]">
+      {/* 1. DARK-THEME 100% FULL-SCREEN HERO + 3-CARD STAGE + BLUE-TEAL DOME */}
+      <section className="relative overflow-hidden bg-[#070B1A] text-white pt-10 pb-12 lg:h-[calc(100dvh-64px)] lg:max-h-[calc(100dvh-64px)] lg:grid lg:grid-rows-[1fr_auto] lg:pt-0 lg:pb-0">
+        {/* Soft Top Radial Glow */}
+        <div
+          className="absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full pointer-events-none blur-3xl opacity-25"
+          style={{
+            background: "radial-gradient(circle, #4F46E5 0%, #14B8A6 50%, transparent 75%)",
+          }}
+        />
+
+        {/* Row 1 (Center): Exact Vertical Center */}
+        <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center justify-center text-center px-6 my-auto gap-4">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-xs font-bold text-slate-200">
+              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
+              Pocket Commission Upfront • Zero Payout Wait
+            </span>
+            <span className="px-3 py-1.5 rounded-full bg-[#10B981]/15 border border-[#10B981]/30 text-xs font-extrabold text-[#10B981]">
+              +100 Services
+            </span>
+          </div>
+
+          <h1 className="text-[clamp(2rem,3.4vw,3.35rem)] font-extrabold tracking-[-0.03em] leading-[1.08] text-white">
+            Take Full Control of Your Compliance Business —{" "}
+            <span className="bg-gradient-to-r from-white via-[#818CF8] to-[#14B8A6] bg-clip-text text-transparent">
+              Collect Direct, Keep Profit &amp; Grow Like a Pro
+            </span>
+          </h1>
+
+          <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl mx-auto leading-relaxed">
+            Partner collects 100% fee from walk-in clients, pockets profit upfront immediately, and
+            pays only the net wholesale fee to Finsocap via UPI QR—with zero payout waiting.
+          </p>
+
+          {/* Dark-Glass Lead Bar */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              openDownloadModal(leadInput.trim() || undefined);
+            }}
+            className="w-full max-w-lg flex items-center bg-white/5 border border-white/15 backdrop-blur-md rounded-full p-1.5 shadow-2xl"
+          >
+            <input
+              type="text"
+              value={leadInput}
+              onChange={(e) => setLeadInput(e.target.value)}
+              placeholder="Enter mobile or email..."
+              className="flex-1 bg-transparent px-4 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="px-5 py-2.5 rounded-full bg-[#10B981] hover:bg-emerald-400 text-[#070B1A] text-xs sm:text-sm font-extrabold transition-colors shrink-0 cursor-pointer"
+            >
+              Become a Partner
+            </button>
+          </form>
+        </div>
+
+        {/* Row 2 (Bottom): 3-Card Stage & Blue-Teal Dome */}
+        <div className="relative z-10 max-w-6xl w-full mx-auto px-6 pb-6 mt-8 lg:mt-0">
+          {/* Breathing 3D Blue-Teal Horizon Dome flush to bottom */}
+          <motion.div
+            animate={{ scale: [1, 1.05, 1], opacity: [0.45, 0.65, 0.45] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute left-1/2 -bottom-24 -translate-x-1/2 w-[92%] max-w-3xl h-64 rounded-t-full pointer-events-none blur-2xl"
+            style={{
+              background:
+                "radial-gradient(ellipse at center top, #4F46E5 0%, #14B8A6 50%, transparent 75%)",
+            }}
+          />
+
+          <div className="relative z-10 grid lg:grid-cols-12 gap-5 items-end">
+            {/* Left Floating Card: Live Margin Rates */}
+            <motion.div
+              animate={{ y: [-6, 6, -6] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+              className="lg:col-span-4 bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl p-5 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-[#818CF8]">
+                  Live Margin Rates
+                </span>
+                <span className="text-[11px] font-bold text-[#10B981]">Upfront Profit</span>
               </div>
-
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.12]">
-                Launch Your Own Financial & Business Services Kendra —{" "}
-                <span className="text-blue-300">You Bring Clients, We Do the Work</span>
-              </h1>
-
-              <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
-                Empower your shop, consultancy, or solo practice to offer 100+ GST, ITR, FSSAI,
-                MSME, Trademark, and Company Incorporation services. Collect fees directly from
-                clients, retain your partner margin upfront, and let Finsocap's expert CA/CS desk
-                handle end-to-end execution—with zero staff or technical overhead.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <button
-                  type="button"
-                  onClick={() => openDownloadModal()}
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-bold text-sm shadow-lg shadow-blue-950/40 transition-all cursor-pointer"
-                >
-                  <Download className="w-4 h-4" />
-                  Download Partner App
-                </button>
-                <Link
-                  to="/services"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition-all"
-                >
-                  Explore 100+ Services
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-3 gap-4 pt-6 border-t border-white/15">
-                <div>
-                  <p className="text-2xl sm:text-3xl font-black text-white">100+</p>
-                  <p className="text-xs text-blue-200 font-medium mt-0.5">Live Services</p>
-                </div>
-                <div>
-                  <p className="text-2xl sm:text-3xl font-black text-emerald-400">Upfront</p>
-                  <p className="text-xs text-blue-200 font-medium mt-0.5">Partner Margin</p>
-                </div>
-                <div>
-                  <p className="text-2xl sm:text-3xl font-black text-white">End-to-End</p>
-                  <p className="text-xs text-blue-200 font-medium mt-0.5">Expert Execution</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Interactive Dashboard Preview Card */}
-            <div className="lg:col-span-5">
-              <div className="bg-white text-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200/80 space-y-5">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                  <div>
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">
-                      Live Partner Order Preview
-                    </span>
-                    <h3 className="text-base font-black text-slate-900 mt-0.5">
-                      GST Registration (Proprietorship)
-                    </h3>
-                  </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Active
+              <div className="space-y-2 text-xs">
+                <div className="flex items-center justify-between py-1.5 border-b border-white/10">
+                  <span className="font-bold text-white">GST Registration</span>
+                  <span className="text-[#94A3B8]">
+                    ₹2,500 Fee | <strong className="text-[#10B981]">+₹500</strong>
                   </span>
                 </div>
-
-                {/* Live Service Status Steps */}
-                <div className="space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Real-Time Milestone Tracking
-                  </p>
-                  <div className="grid grid-cols-3 gap-2">
-                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto mb-1" />
-                      <p className="text-[11px] font-bold text-emerald-900">KYC Verified</p>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-center">
-                      <FileText className="w-4 h-4 text-blue-600 mx-auto mb-1" />
-                      <p className="text-[11px] font-bold text-blue-900">Filed with Govt</p>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                      <BadgeCheck className="w-4 h-4 text-slate-500 mx-auto mb-1" />
-                      <p className="text-[11px] font-bold text-slate-700">Certificate Ready</p>
-                    </div>
-                  </div>
+                <div className="flex items-center justify-between py-1.5 border-b border-white/10">
+                  <span className="font-bold text-white">FSSAI License</span>
+                  <span className="text-[#94A3B8]">
+                    ₹1,000 Fee | <strong className="text-[#10B981]">+₹250</strong>
+                  </span>
                 </div>
-
-                {/* Sample Partner Margin Breakdown */}
-                <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-2.5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Sample Partner Margin Breakdown
-                  </p>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-600">Client Fee Collected</span>
-                    <span className="font-bold text-slate-900">₹1,499</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-600">Net Settlement to Finsocap</span>
-                    <span className="font-bold text-slate-900">₹999</span>
-                  </div>
-                  <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
-                    <span className="text-sm font-extrabold text-emerald-700">
-                      Your Upfront Profit
-                    </span>
-                    <span className="text-lg font-black text-emerald-600">₹500</span>
-                  </div>
+                <div className="flex items-center justify-between py-1.5">
+                  <span className="font-bold text-white">ITR / MSME</span>
+                  <span className="text-[#94A3B8]">
+                    ₹1,500 Fee | <strong className="text-[#10B981]">+₹400</strong>
+                  </span>
                 </div>
+              </div>
+            </motion.div>
 
-                <button
-                  type="button"
-                  onClick={() => openDownloadModal("GST Registration")}
-                  className="w-full py-3 rounded-xl bg-[#0f172a] hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                >
-                  <Smartphone className="w-4 h-4 text-blue-400" />
-                  Instant Download on Android App
-                </button>
+            {/* Center Dark-Glass Bar-Chart Card */}
+            <div className="lg:col-span-4 bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-200">Monthly Partner Volume</span>
+                <span className="text-[11px] font-bold text-[#14B8A6]">Live Sync</span>
+              </div>
+              <div className="h-20 flex items-end justify-between gap-2 pt-1">
+                {[38, 52, 46, 68, 62, 85, 96].map((h, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ height: "20%" }}
+                    animate={{ height: `${h}%` }}
+                    transition={{ duration: 0.8, delay: i * 0.08 }}
+                    className="flex-1 rounded-t-md bg-gradient-to-t from-[#4F46E5] to-[#14B8A6]"
+                  />
+                ))}
               </div>
             </div>
-          </div>
 
-          {/* Bottom Hero Quick-Action Cards (3-column strip) */}
-          <div className="grid md:grid-cols-3 gap-4 mt-12">
-            <div className="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur-xs">
-              <p className="text-sm font-black text-white">100+ Live Services</p>
-              <p className="text-xs text-blue-200 mt-0.5">GST, ITR, Licences &amp; Company Setup</p>
-            </div>
-            <div className="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur-xs">
-              <p className="text-sm font-black text-emerald-300">Upfront Profit</p>
-              <p className="text-xs text-blue-200 mt-0.5">Collect Client Fee &amp; Keep Your Margin</p>
-            </div>
-            <div className="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur-xs">
-              <p className="text-sm font-black text-white">Zero Tech Effort</p>
-              <p className="text-xs text-blue-200 mt-0.5">Finsocap Experts Handle Execution</p>
-            </div>
-          </div>
-
-          {/* Trust Metrics Bar */}
-          <div className="mt-6 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-4 text-xs font-bold text-blue-100">
-            <span>100+ Active Services</span>
-            <span className="hidden sm:inline text-white/30">|</span>
-            <span>Pan-India Partner Network</span>
-            <span className="hidden sm:inline text-white/30">|</span>
-            <span>4.9/5 Partner Rating</span>
-            <span className="hidden sm:inline text-white/30">|</span>
-            <span>End-to-End CA/CS Support</span>
+            {/* Right Floating Card: Pocketed Profit */}
+            <motion.div
+              animate={{ y: [6, -6, 6] }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+              className="lg:col-span-4 bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl p-5 space-y-2"
+            >
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#94A3B8]">
+                Pocketed Profit
+              </span>
+              <div className="flex items-baseline justify-between">
+                <p className="text-2xl sm:text-3xl font-black text-white">₹48,500.00</p>
+                <span className="text-xs font-extrabold text-[#10B981]">+₹2,150 Today ↑</span>
+              </div>
+              <svg viewBox="0 0 180 36" className="w-full h-9 overflow-visible">
+                <motion.path
+                  d="M 0 30 Q 30 26, 55 18 T 110 13 T 150 7 T 180 3"
+                  fill="none"
+                  stroke="#10B981"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 2 }}
+                />
+              </svg>
+            </motion.div>
           </div>
         </div>
       </section>
+
+      {/* INTERACTIVE SCROLL-DRIVEN APP SHOWCASE */}
+      <AppShowcaseSection />
 
       {/* 3. COMPANY MISSION / WHY PARTNERS CHOOSE FINSOCAP (01, 02, 03 BENTO) */}
       <section className="py-16 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
