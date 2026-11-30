@@ -70,7 +70,7 @@ const CHAPTERS: ChapterData[] = [
     screen: "/images/showcase/screen-5.jpeg",
     cardA: {
       icon: "trend",
-      title: "1. Collect ₹2,500 → 2. Keep ₹500 Profit → 3. Pay Net Fee",
+      title: "1. Collect Full Fee → 2. Keep Margin → 3. Pay Net",
       subtitle: "Finsocap does NOT hold your money",
       shimmer: true,
     },
@@ -119,12 +119,12 @@ const CHAPTERS: ChapterData[] = [
     num: "05",
     badge: "05 • TOTAL FINANCIAL CONTROL",
     headline: "Your Profit & Settlements, Crystal Clear",
-    copy: "See your net profit earned (₹2,150.00) upfront. Pay Finsocap's net service settlement via instant UPI QR only when you're ready to unlock the final certificate—backed by a Dedicated Relationship Manager.",
+    copy: "See your upfront commission clearly. Pay Finsocap's net service settlement via instant UPI QR only when you're ready to unlock the final certificate—backed by a Dedicated Relationship Manager.",
     screen: "/images/showcase/screen-8.jpeg",
     cardA: {
       icon: "wallet",
-      title: "Your Profit Already Pocketed: ₹2,150.00",
-      subtitle: "20 Applications • 15 Active Clients",
+      title: "Instant Upfront Commission",
+      subtitle: "Direct Client Billing • Active Portfolio",
       shimmer: true,
     },
     cardB: {
@@ -141,8 +141,8 @@ const CHAPTERS: ChapterData[] = [
     screen: "/images/showcase/screen-7.jpeg",
     cardA: {
       icon: "check",
-      title: "Client Pays ₹2,500 • You Keep +₹500",
-      subtitle: "GST Registration Sole Proprietorship",
+      title: "Instant Upfront Commission • GST Registration",
+      subtitle: "Transparent Client Pricing • Live SLA Sync",
       shimmer: true,
     },
     cardB: {
@@ -163,7 +163,7 @@ const CHAPTERS: ChapterData[] = [
       subtitle: "FSSAI & GST Filings • 100% Verified",
     },
     cardB: {
-      title: "+₹750 Net Profit Earned on 2 Files",
+      title: "Zero Payout Delays • Verified Filings",
       subtitle: "One-tap certificate download",
     },
   },
@@ -176,8 +176,8 @@ const CHAPTERS: ChapterData[] = [
     screen: "/images/showcase/screen-9.jpeg",
     cardA: {
       icon: "volume",
-      title: "₹11,000 Business Volume • 15 Repeat Clients",
-      subtitle: "₹2,150 Net Profit Earned",
+      title: "Repeat B2B Portfolio • Active Clients",
+      subtitle: "Direct Client Billing • Monthly Retainers",
       shimmer: true,
     },
     cardB: {
@@ -286,12 +286,12 @@ export default function AppShowcaseSection() {
             </div>
 
             {/* Center Pinned iPhone Mockup */}
-            <div className="relative mx-auto h-[76dvh] max-h-[720px] aspect-[9/19.5] shrink-0 select-none">
+            <div className="relative mx-auto inline-flex items-center justify-center h-[76dvh] max-h-[720px] w-auto shrink-0 select-none">
               <PhoneScreenStack smoothProgress={smoothProgress} />
               <img
                 src="/images/showcase/phone-frame.png"
                 alt="iPhone Frame"
-                className="relative z-30 w-full h-full object-contain pointer-events-none drop-shadow-2xl"
+                className="relative z-30 block h-full w-auto object-contain pointer-events-none drop-shadow-2xl"
               />
             </div>
 
@@ -333,12 +333,12 @@ export default function AppShowcaseSection() {
 
           {/* TABLET (768px–1023px): 2-Column Stage */}
           <div className="hidden md:grid lg:hidden md:grid-cols-[1.05fr_0.95fr] items-center justify-center gap-6 px-2 w-full">
-            <div className="relative mx-auto h-[66dvh] aspect-[9/19.5] shrink-0 select-none">
+            <div className="relative mx-auto inline-flex items-center justify-center h-[66dvh] w-auto shrink-0 select-none">
               <PhoneScreenStack smoothProgress={smoothProgress} />
               <img
                 src="/images/showcase/phone-frame.png"
                 alt="iPhone Frame"
-                className="relative z-30 w-full h-full object-contain pointer-events-none drop-shadow-xl"
+                className="relative z-30 block h-full w-auto object-contain pointer-events-none drop-shadow-xl"
               />
             </div>
 
@@ -371,12 +371,12 @@ export default function AppShowcaseSection() {
           {/* MOBILE (<768px): Pinned Vertical Split Stage */}
           <div className="flex md:hidden flex-col items-center justify-center gap-3 h-full py-2 overflow-hidden">
             <div className="flex-1 min-h-0 w-full flex items-center justify-center">
-              <div className="relative h-full max-h-[56dvh] aspect-[9/19.5] shrink-0 select-none">
+              <div className="relative inline-flex items-center justify-center h-full max-h-[56dvh] w-auto shrink-0 select-none">
                 <PhoneScreenStack smoothProgress={smoothProgress} />
                 <img
                   src="/images/showcase/phone-frame.png"
                   alt="iPhone Frame"
-                  className="relative z-30 w-full h-full object-contain pointer-events-none drop-shadow-xl"
+                  className="relative z-30 block h-full w-auto object-contain pointer-events-none drop-shadow-xl"
                 />
                 {/* Compact Floating Looping Pill */}
                 <motion.div
@@ -423,37 +423,6 @@ export default function AppShowcaseSection() {
             </div>
           </div>
         </div>
-
-        {/* Interactive Right-Edge Chapter Progress Rail (01 to 08) */}
-        <div className="hidden lg:flex flex-col items-center gap-2.5 fixed right-6 top-1/2 -translate-y-1/2 z-40">
-          {CHAPTERS.map((c, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => jumpToChapter(idx)}
-                className="group flex items-center gap-2 cursor-pointer"
-                aria-label={`Jump to chapter ${c.num}: ${c.headline}`}
-              >
-                <span
-                  className={`text-[10px] font-extrabold transition-colors ${
-                    isActive ? "text-indigo-700" : "text-slate-400 group-hover:text-slate-600"
-                  }`}
-                >
-                  {c.num}
-                </span>
-                <span
-                  className={`block rounded-full transition-all ${
-                    isActive
-                      ? "w-2.5 h-6 bg-indigo-600"
-                      : "w-2 h-2 bg-slate-300 group-hover:bg-slate-400"
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
       </div>
     </section>
   );
@@ -466,8 +435,17 @@ function PhoneScreenStack({
 }) {
   return (
     <div
-      className="absolute inset-[3%_5.4%] z-10 overflow-hidden rounded-[36px] md:rounded-[42px] bg-slate-950"
-      style={{ isolation: "isolate", clipPath: "inset(0 round 38px)" }}
+      className="z-10 bg-slate-950"
+      style={{
+        position: "absolute",
+        top: "2.5%",
+        bottom: "2.5%",
+        left: "5.2%",
+        right: "5.2%",
+        borderRadius: "11% / 5.5%",
+        overflow: "hidden",
+        isolation: "isolate",
+      }}
     >
       {CHAPTERS.map((chap, idx) => (
         <PhoneScreenLayer
@@ -541,7 +519,7 @@ function PhoneScreenLayer({
         willChange: "transform, opacity",
         transform: "translateZ(0)",
       }}
-      className="absolute inset-0 w-full h-full object-fill pointer-events-none"
+      className="absolute inset-0 w-full h-full object-fill scale-[0.97] pointer-events-none"
     />
   );
 }
