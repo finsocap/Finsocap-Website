@@ -376,18 +376,18 @@ export default function HomePage() {
               e.preventDefault();
               openDownloadModal(leadInput.trim() || undefined);
             }}
-            className="w-full max-w-lg flex items-center bg-white/5 border border-white/15 backdrop-blur-md rounded-full p-1.5 shadow-2xl"
+            className="w-full max-w-lg flex items-center bg-white/5 border border-white/15 backdrop-blur-md rounded-full p-1.5 shadow-2xl overflow-hidden"
           >
             <input
               type="text"
               value={leadInput}
               onChange={(e) => setLeadInput(e.target.value)}
               placeholder="Enter mobile or email..."
-              className="flex-1 bg-transparent px-4 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none"
+              className="flex-1 min-w-0 bg-transparent px-3 sm:px-4 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none"
             />
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-full bg-[#10B981] hover:bg-emerald-400 text-[#070B1A] text-xs sm:text-sm font-extrabold transition-colors shrink-0 cursor-pointer"
+              className="px-4 sm:px-5 py-2.5 rounded-full bg-[#10B981] hover:bg-emerald-400 text-[#070B1A] text-xs sm:text-sm font-extrabold transition-colors shrink-0 cursor-pointer"
             >
               Become a Partner
             </button>

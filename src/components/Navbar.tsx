@@ -127,9 +127,6 @@ export default function Navbar() {
             )}
           </div>
 
-          <a href="/#calculator" className="hover:text-blue-600 transition-colors">
-            Earning Calculator
-          </a>
           <Link to="/contact" className="hover:text-blue-600 transition-colors">
             Contact Us
           </Link>
@@ -180,9 +177,6 @@ export default function Navbar() {
             <Link to="/services" className="py-1.5 hover:text-blue-600">
               Services
             </Link>
-            <a href="/#calculator" className="py-1.5 hover:text-blue-600">
-              Earning Calculator
-            </a>
             <Link to="/contact" className="py-1.5 hover:text-blue-600">
               Contact Us
             </Link>

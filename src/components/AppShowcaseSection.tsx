@@ -435,14 +435,14 @@ function PhoneScreenStack({
 }) {
   return (
     <div
-      className="z-10 bg-slate-950"
+      className="z-10 bg-transparent"
       style={{
         position: "absolute",
-        top: "2.5%",
-        bottom: "2.5%",
-        left: "5.2%",
-        right: "5.2%",
-        borderRadius: "11% / 5.5%",
+        top: "3.2%",
+        bottom: "3.2%",
+        left: "5.4%",
+        right: "5.4%",
+        borderRadius: "13% / 6.5%",
         overflow: "hidden",
         isolation: "isolate",
       }}
