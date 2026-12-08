@@ -10,6 +10,7 @@ import ServicesPage from "./pages/ServicesPage";
 import ContactPage from "./pages/ContactPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsConditionsPage from "./pages/TermsConditionsPage";
+import DeleteAccountPage from "./pages/DeleteAccountPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -33,7 +34,9 @@ export default function App() {
               <Route path="/services" element={<ServicesPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsConditionsPage />} />
               <Route path="/terms-and-conditions" element={<TermsConditionsPage />} />
+              <Route path="/delete-account" element={<DeleteAccountPage />} />
             </Routes>
           </main>
           <Footer />

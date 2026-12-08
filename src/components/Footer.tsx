@@ -97,6 +97,11 @@ export default function Footer() {
                 Terms &amp; Conditions
               </Link>
             </li>
+            <li>
+              <Link to="/delete-account" className="hover:text-white transition-colors">
+                Delete Account
+              </Link>
+            </li>
           </ul>
         </div>
 

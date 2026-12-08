@@ -23,6 +23,12 @@ export default function TermsConditionsPage() {
               you agree to be bound by these Terms &amp; Conditions. If you do not agree, please do
               not use our platform or services.
             </p>
+            <p className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+              <strong>Non-Government Affiliation Notice:</strong> FinSoCap Enterprise is a private
+              B2B2C technology and compliance facilitation platform and is <strong>not</strong>{" "}
+              affiliated with, endorsed by, or representing any Indian government department or
+              authority.
+            </p>
           </section>
 
           <section className="space-y-2">

@@ -47,6 +47,12 @@ export default function PrivacyPolicyPage() {
                 not store raw UPI PINs or card CVV numbers.)
               </li>
               <li>
+                <strong>Device, Camera &amp; Internet Permissions:</strong> The Android App
+                requests <strong>Camera</strong> permission solely to capture Partner/Client KYC
+                documents and <strong>Internet</strong> permission to sync applications, upload
+                files, and download certificates securely.
+              </li>
+              <li>
                 <strong>Device &amp; Usage Telemetry:</strong> App version, device model, IP
                 address, and crash logs used strictly to maintain security and app performance.
               </li>
@@ -129,6 +135,10 @@ export default function PrivacyPolicyPage() {
               717/F-2, Anmol Apartments, Radha Krishna Marg, Ghaziabad, UP 201005
               <br />
               Email:{" "}
+              <a href="mailto:support@finsocap.com" className="text-blue-600 font-semibold underline">
+                support@finsocap.com
+              </a>{" "}
+              /{" "}
               <a href="mailto:info@finsocap.com" className="text-blue-600 font-semibold underline">
                 info@finsocap.com
               </a>{" "}
