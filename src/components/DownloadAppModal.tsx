@@ -1,5 +1,6 @@
 import { X, Smartphone, CheckCircle2, ShieldCheck, IndianRupee, Download } from "lucide-react";
 import { useAppModal } from "../context/AppModalContext";
+import { trackEvent } from "../utils/analytics";
 
 const PARTNER_APP_URL =
   import.meta.env.VITE_PARTNER_APP_URL || "https://github.com/finsocap/Finsocap-Website/releases/download/v1.0.1/Finsocap.2.0.apk";
@@ -83,6 +84,13 @@ export default function DownloadAppModal() {
               href={PARTNER_APP_URL}
               target="_blank"
               rel="noreferrer"
+              onClick={() =>
+                trackEvent("file_download", {
+                  file_name: "finsocap_partner_apk",
+                  service_name: selectedService || "general",
+                  cta_location: "download_app_modal",
+                })
+              }
               className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 transition-all"
             >
               <Download className="w-4 h-4" />

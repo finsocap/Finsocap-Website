@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { trackPageView } from "./utils/analytics";
 import { AppModalProvider } from "./context/AppModalContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -11,6 +12,7 @@ import ContactPage from "./pages/ContactPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsConditionsPage from "./pages/TermsConditionsPage";
 import DeleteAccountPage from "./pages/DeleteAccountPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 const ROUTE_META: Record<string, { title: string; description: string }> = {
   "/": {
@@ -59,12 +61,37 @@ function ScrollToTopAndSeo() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
-    const meta = ROUTE_META[pathname] || ROUTE_META["/"];
-    document.title = meta.title;
+    const meta = ROUTE_META[pathname];
+    const isKnown = Boolean(meta);
+    const title = meta?.title || "Page Not Found — FinSoCap";
+    const description =
+      meta?.description || "The requested page could not be found on FinSoCap.";
+
+    document.title = title;
+
     const descEl = document.querySelector('meta[name="description"]');
-    if (descEl) descEl.setAttribute("content", meta.description);
+    if (descEl) descEl.setAttribute("content", description);
+
+    const robotsEl = document.querySelector('meta[name="robots"]');
+    if (robotsEl) robotsEl.setAttribute("content", isKnown ? "index, follow" : "noindex, nofollow");
+
     const canonicalEl = document.querySelector('link[rel="canonical"]');
-    if (canonicalEl) canonicalEl.setAttribute("href", `https://www.finsocap.com${pathname}`);
+    if (canonicalEl && isKnown) {
+      canonicalEl.setAttribute("href", `https://www.finsocap.com${pathname}`);
+    }
+
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute("content", title);
+
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute("content", description);
+
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl && isKnown) ogUrl.setAttribute("content", `https://www.finsocap.com${pathname}`);
+
+    if (isKnown) {
+      trackPageView(pathname, title);
+    }
   }, [pathname]);
   return null;
 }
@@ -86,6 +113,7 @@ export default function App() {
               <Route path="/terms" element={<TermsConditionsPage />} />
               <Route path="/terms-and-conditions" element={<TermsConditionsPage />} />
               <Route path="/delete-account" element={<DeleteAccountPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </main>
           <Footer />

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CheckCircle2, Mail, MapPin, Phone, Send, Smartphone } from "lucide-react";
 import { useAppModal } from "../context/AppModalContext";
+import { trackEvent } from "../utils/analytics";
 
 export default function ContactPage() {
   const { openDownloadModal } = useAppModal();
@@ -14,6 +15,10 @@ export default function ContactPage() {
     e.preventDefault();
     if (!name.trim() || !phone.trim()) return;
     setSubmitted(true);
+    trackEvent("generate_lead", {
+      form_name: "contact_callback_form",
+      page_path: "/contact",
+    });
   };
 
   return (

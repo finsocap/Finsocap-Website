@@ -28,6 +28,7 @@ import {
 import { fetchPublicServices, PublicService } from "../services/api";
 import { useAppModal } from "../context/AppModalContext";
 import AppShowcaseSection from "../components/AppShowcaseSection";
+import { trackEvent } from "../utils/analytics";
 
 const PARTNER_PERSONAS = [
   {
@@ -980,7 +981,15 @@ export default function HomePage() {
               >
                 <button
                   type="button"
-                  onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                  onClick={() => {
+                    if (!isOpen) {
+                      trackEvent("faq_expand", {
+                        faq_question: faq.q,
+                        page_path: "/",
+                      });
+                    }
+                    setOpenFaqIdx(isOpen ? null : idx);
+                  }}
                   className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
                 >
                   <span className="text-sm sm:text-base font-bold text-slate-900">{faq.q}</span>
