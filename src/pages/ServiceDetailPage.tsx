@@ -252,9 +252,17 @@ export default function ServiceDetailPage() {
                   `Request ${service.name} directly with FinSoCap. Our compliance experts verify your requirements and handle end-to-end execution.`}
               </p>
 
-              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-teal-200">
-                <Clock className="w-4 h-4 text-[#14B8A6]" />
-                <span>Estimated Turnaround: {service.processingTime || "3 - 7 Days"}</span>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm font-bold text-teal-200">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#14B8A6]" />
+                  <span>Estimated Turnaround: {service.processingTime || "3 - 7 Days"}</span>
+                </div>
+                {(service.startingClientPrice || service.price || 0) > 0 && (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-white">
+                    <span className="text-teal-300 font-semibold">Starting at</span>
+                    <span>₹{(service.startingClientPrice || service.price || 0).toLocaleString("en-IN")}</span>
+                  </div>
+                )}
               </div>
 
               <div className="grid sm:grid-cols-3 gap-3 pt-4 border-t border-white/10">

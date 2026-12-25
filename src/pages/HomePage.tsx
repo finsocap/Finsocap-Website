@@ -683,9 +683,15 @@ export default function HomePage() {
 
                   <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
                     <div className="text-xs text-[#94A3B8] font-medium">
-                      {service.requiredDocuments && service.requiredDocuments.length > 0
-                        ? `${service.requiredDocuments.length} Docs Required`
-                        : "Digital KYC & Docs"}
+                      {(service.startingClientPrice || service.price || 0) > 0 ? (
+                        <span className="text-sm font-black text-white">
+                          ₹{(service.startingClientPrice || service.price || 0).toLocaleString("en-IN")}
+                        </span>
+                      ) : service.requiredDocuments && service.requiredDocuments.length > 0 ? (
+                        `${service.requiredDocuments.length} Docs Required`
+                      ) : (
+                        "Digital KYC & Docs"
+                      )}
                     </div>
                     <Link
                       to={getServicePath(service.category, service.name)}

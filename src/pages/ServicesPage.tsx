@@ -212,11 +212,21 @@ export default function ServicesPage() {
                 </div>
 
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <div className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-                    <FileText className="w-3.5 h-3.5 text-slate-400" />
-                    {service.requiredDocuments && service.requiredDocuments.length > 0
-                      ? `${service.requiredDocuments.length} Docs Required`
-                      : "Digital KYC & Docs"}
+                  <div className="inline-flex items-center gap-2 text-xs text-slate-500 font-medium">
+                    {(service.startingClientPrice || service.price || 0) > 0 ? (
+                      <span className="text-sm font-black text-slate-900">
+                        ₹{(service.startingClientPrice || service.price || 0).toLocaleString("en-IN")}
+                      </span>
+                    ) : (
+                      <>
+                        <FileText className="w-3.5 h-3.5 text-slate-400" />
+                        <span>
+                          {service.requiredDocuments && service.requiredDocuments.length > 0
+                            ? `${service.requiredDocuments.length} Docs Required`
+                            : "Digital KYC & Docs"}
+                        </span>
+                      </>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     <Link
