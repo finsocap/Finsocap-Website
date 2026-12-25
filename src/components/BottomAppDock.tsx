@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ChevronUp, ChevronDown, Download, Smartphone } from "lucide-react";
 import { trackEvent } from "../utils/analytics";
@@ -60,15 +61,31 @@ export default function BottomAppDock() {
 
       {/* Expanded White Drawer */}
       {expanded && (
-        <div className="pointer-events-auto w-full bg-white shadow-[0_-16px_45px_rgba(15,23,42,0.18)]">
+        <div className="pointer-events-auto relative overflow-hidden w-full bg-white shadow-[0_-16px_45px_rgba(15,23,42,0.18)]">
           <div className="w-full h-1.5 bg-gradient-to-r from-[#172554] via-[#4F46E5] to-[#14B8A6]" />
-          <div className="px-4 py-6 sm:py-8">
+          {/* Left Brand Indigo Motion Blur */}
+          <motion.div
+            animate={{ x: [0, 24, 0], opacity: [0.45, 0.7, 0.45] }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -left-10 top-1/2 -translate-y-1/2 w-[320px] sm:w-[460px] h-[260px] rounded-full blur-3xl pointer-events-none"
+            style={{ background: "radial-gradient(circle, #4F46E5 0%, #2563EB 40%, transparent 72%)" }}
+          />
+          {/* Right Brand Teal Motion Blur */}
+          <motion.div
+            animate={{ x: [0, -24, 0], opacity: [0.45, 0.7, 0.45] }}
+            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
+            className="absolute -right-10 top-1/2 -translate-y-1/2 w-[320px] sm:w-[460px] h-[260px] rounded-full blur-3xl pointer-events-none"
+            style={{ background: "radial-gradient(circle, #14B8A6 0%, #10B981 40%, transparent 72%)" }}
+          />
+          <div className="relative z-10 px-4 py-6 sm:py-8">
           <div className="max-w-xl mx-auto text-center space-y-3">
-            <img
-              src="/images/Finsocap_logo.png"
-              alt="FinSoCap"
-              className="h-8 w-auto mx-auto object-contain"
-            />
+            <Link to="/" onClick={() => setExpanded(false)} className="inline-block">
+              <img
+                src="/images/Finsocap_logo.png"
+                alt="FinSoCap"
+                className="h-8 w-auto mx-auto object-contain"
+              />
+            </Link>
             <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">
               Offer 100+ Financial, Tax &amp; Legal Services
               <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#10B981] to-[#4F46E5] font-extrabold">
