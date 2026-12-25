@@ -167,10 +167,17 @@ export default function Navbar() {
                               <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:bg-blue-100 transition-colors">
                                 <FileText className="w-4 h-4" />
                               </div>
-                              <div className="min-w-0">
-                                <p className="text-xs font-bold text-slate-900 line-clamp-1">
-                                  {srv.name}
-                                </p>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="text-xs font-bold text-slate-900 line-clamp-1">
+                                    {srv.name}
+                                  </p>
+                                  {(srv.startingClientPrice || srv.price || 0) > 0 && (
+                                    <span className="text-[11px] font-extrabold text-blue-600 shrink-0">
+                                      ₹{(srv.startingClientPrice || srv.price || 0).toLocaleString("en-IN")}
+                                    </span>
+                                  )}
+                                </div>
                                 <p className="text-[11px] text-slate-500 line-clamp-1">
                                   {srv.description || srv.category}
                                 </p>
