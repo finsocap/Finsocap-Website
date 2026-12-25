@@ -10,15 +10,40 @@ export default function ContactPage() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim()) return;
-    setSubmitted(true);
-    trackEvent("generate_lead", {
-      form_name: "contact_callback_form",
-      page_path: "/contact",
-    });
+    setSending(true);
+    setError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+          message: message.trim(),
+          source: "Contact Page",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok) {
+        throw new Error(data?.error || "Unable to send inquiry. Please try again.");
+      }
+      setSubmitted(true);
+      trackEvent("generate_lead", {
+        form_name: "contact_callback_form",
+        page_path: "/contact",
+      });
+    } catch (err: any) {
+      setError(err?.message || "Unable to send inquiry. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -178,12 +203,19 @@ export default function ContactPage() {
                 />
               </div>
 
+              {error && (
+                <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+                  {error}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition-colors cursor-pointer"
+                disabled={sending}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-bold transition-colors cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                Submit Inquiry
+                {sending ? "Sending..." : "Submit Inquiry"}
               </button>
             </form>
           )}

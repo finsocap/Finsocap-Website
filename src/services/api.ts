@@ -16,7 +16,7 @@ const API_BASE = (import.meta.env.VITE_API_BASE_URL || "https://finsocap.cloud/a
 
 export async function fetchPublicServices(): Promise<PublicService[]> {
   try {
-    const res = await fetch(`${API_BASE}/services`, {
+    const res = await fetch(`${API_BASE}/public/services`, {
       headers: { Accept: "application/json" },
     });
     if (!res.ok) return [];

@@ -1,4 +1,5 @@
-import { X, Smartphone, CheckCircle2, ShieldCheck, IndianRupee, Download } from "lucide-react";
+import { useState } from "react";
+import { X, Smartphone, CheckCircle2, ShieldCheck, IndianRupee, Download, Send } from "lucide-react";
 import { useAppModal } from "../context/AppModalContext";
 import { trackEvent } from "../utils/analytics";
 
@@ -7,8 +8,55 @@ const PARTNER_APP_URL =
 
 export default function DownloadAppModal() {
   const { isOpen, selectedService, closeDownloadModal } = useAppModal();
+  const [showContact, setShowContact] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
   if (!isOpen) return null;
+
+  const handleClose = () => {
+    setShowContact(false);
+    setSent(false);
+    setError("");
+    setName("");
+    setPhone("");
+    closeDownloadModal();
+  };
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !phone.trim()) return;
+    setSending(true);
+    setError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: phone.trim(),
+          serviceName: selectedService || "General Partner Inquiry",
+          source: "Download App Modal",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok) {
+        throw new Error(data?.error || "Failed to send request.");
+      }
+      setSent(true);
+      trackEvent("generate_lead", {
+        form_name: "download_modal_callback",
+        service_name: selectedService || "general",
+      });
+    } catch (err: any) {
+      setError(err?.message || "Failed to send request.");
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
@@ -28,7 +76,7 @@ export default function DownloadAppModal() {
           </div>
           <button
             type="button"
-            onClick={closeDownloadModal}
+            onClick={handleClose}
             className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -98,11 +146,59 @@ export default function DownloadAppModal() {
             </a>
             <button
               type="button"
-              onClick={closeDownloadModal}
+              onClick={handleClose}
               className="px-4 py-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 font-bold text-sm cursor-pointer"
             >
               Close
             </button>
+          </div>
+
+          {/* Optional Contact Us / Callback Form */}
+          <div className="pt-2 border-t border-slate-100">
+            {!showContact ? (
+              <button
+                type="button"
+                onClick={() => setShowContact(true)}
+                className="w-full text-center text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+              >
+                Need help? Request a callback from our team →
+              </button>
+            ) : sent ? (
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center text-xs text-emerald-800 font-semibold">
+                Callback request received! Our team will call you on {phone} shortly.
+              </div>
+            ) : (
+              <form onSubmit={handleContactSubmit} className="space-y-2.5 pt-1">
+                <p className="text-xs font-bold text-slate-800">Request a Callback</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your Name *"
+                    className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <input
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="Mobile Number *"
+                    className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                {error && <p className="text-[11px] text-red-600 font-semibold">{error}</p>}
+                <button
+                  type="submit"
+                  disabled={sending}
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  {sending ? "Sending..." : "Submit Callback Request"}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </div>
