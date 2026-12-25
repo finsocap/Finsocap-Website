@@ -234,15 +234,26 @@ export default function Navbar() {
 
         {/* Desktop CTAs */}
         <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-          <a
-            href="https://partners.finsocap.com/login"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition-all"
-          >
-            <LogIn className="w-4 h-4 text-[#4F46E5]" />
-            <span>Partner Login</span>
-          </a>
+          <div className="inline-flex items-center rounded-full border border-slate-200 bg-white shadow-2xs overflow-hidden">
+            <a
+              href="https://partners.finsocap.com/login"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 hover:bg-slate-50 text-slate-800 text-sm font-semibold transition-colors"
+            >
+              <LogIn className="w-4 h-4 text-[#4F46E5]" />
+              <span>Partner Sign In</span>
+            </a>
+            <span className="h-4 w-px bg-slate-200" aria-hidden="true" />
+            <a
+              href="https://partners.finsocap.com/register"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center px-3.5 py-2.5 hover:bg-blue-50 text-blue-600 text-sm font-semibold transition-colors"
+            >
+              Sign Up
+            </a>
+          </div>
           <button
             type="button"
             onClick={() => openDownloadModal()}
@@ -282,16 +293,27 @@ export default function Navbar() {
             </Link>
           </div>
           <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
-            <a
-              href="https://partners.finsocap.com/login"
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => setMobileOpen(false)}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-xs font-bold"
-            >
-              <LogIn className="w-4 h-4 text-[#4F46E5]" />
-              <span>Partner Login</span>
-            </a>
+            <div className="grid grid-cols-2 gap-2">
+              <a
+                href="https://partners.finsocap.com/login"
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-xs font-bold"
+              >
+                <LogIn className="w-4 h-4 text-[#4F46E5]" />
+                <span>Partner Sign In</span>
+              </a>
+              <a
+                href="https://partners.finsocap.com/register"
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center justify-center px-3 py-2.5 rounded-xl border border-blue-200 bg-blue-50 text-blue-700 text-xs font-bold"
+              >
+                Partner Sign Up
+              </a>
+            </div>
             <button
               type="button"
               onClick={() => {
