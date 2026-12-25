@@ -80,18 +80,18 @@ export default async function handler(req: any, res: any) {
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background-color:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 10px 30px rgba(15,23,42,0.08);">
                   <!-- Header -->
                   <tr>
-                    <td style="background:linear-gradient(135deg,#070B1A 0%,#172554 55%,#1e3a8a 100%);padding:32px 28px;text-align:center;">
+                    <td style="background-color:#070B1A;background:linear-gradient(135deg,#070B1A 0%,#172554 55%,#1e3a8a 100%);padding:32px 28px;text-align:center;">
                       <img src="https://www.finsocap.com/images/white_logo.png" alt="FinSoCap" height="34" style="height:34px;width:auto;display:inline-block;margin-bottom:14px;" />
                       <div>
-                        <span style="display:inline-block;padding:5px 14px;border-radius:999px;background-color:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.4);color:#34d399;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">
+                        <span style="display:inline-block;padding:5px 14px;border-radius:999px;background-color:#064e3b;border:1px solid #10b981;color:#34d399;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">
                           Request Confirmed
                         </span>
                       </div>
-                      <h1 style="margin:14px 0 6px;color:#ffffff;font-size:22px;font-weight:800;line-height:1.3;">
-                        We&apos;ve Received Your Inquiry!
+                      <h1 style="margin:14px 0 6px;color:#ffffff !important;font-size:22px;font-weight:800;line-height:1.3;">
+                        <font color="#ffffff">We&apos;ve Received Your Inquiry!</font>
                       </h1>
-                      <p style="margin:0;color:#cbd5e1;font-size:13px;line-height:1.5;">
-                        India&apos;s B2B2C Financial, Tax &amp; Compliance Partner Network
+                      <p style="margin:0;color:#e2e8f0 !important;font-size:13px;line-height:1.5;">
+                        <font color="#e2e8f0">India&apos;s B2B2C Financial, Tax &amp; Compliance Partner Network</font>
                       </p>
                     </td>
                   </tr>
@@ -128,8 +128,8 @@ export default async function handler(req: any, res: any) {
                       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:24px;">
                         <tr>
                           <td align="center">
-                            <a href="https://www.finsocap.com" style="display:inline-block;padding:13px 26px;border-radius:999px;background:linear-gradient(90deg,#172554,#0d9488);color:#ffffff;font-size:13px;font-weight:700;text-decoration:none;">
-                              Explore FinSoCap Partner Portal &rarr;
+                            <a href="https://www.finsocap.com" style="display:inline-block;padding:13px 26px;border-radius:999px;background-color:#172554;background:linear-gradient(90deg,#172554,#0d9488);color:#ffffff !important;font-size:13px;font-weight:700;text-decoration:none;">
+                              <font color="#ffffff">Explore FinSoCap Partner Portal &rarr;</font>
                             </a>
                           </td>
                         </tr>
