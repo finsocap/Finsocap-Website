@@ -29,6 +29,7 @@ import { fetchPublicServices, PublicService } from "../services/api";
 import { useAppModal } from "../context/AppModalContext";
 import AppShowcaseSection from "../components/AppShowcaseSection";
 import { trackEvent } from "../utils/analytics";
+import { getServicePath } from "../utils/seo";
 
 const PARTNER_PERSONAS = [
   {
@@ -686,14 +687,13 @@ export default function HomePage() {
                         ? `${service.requiredDocuments.length} Docs Required`
                         : "Digital KYC & Docs"}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => openDownloadModal(service.name)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#070B1A] text-xs font-extrabold transition-colors cursor-pointer"
+                    <Link
+                      to={getServicePath(service.category, service.name)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#070B1A] text-xs font-extrabold transition-colors"
                     >
                       Apply Now
                       <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                    </Link>
                   </div>
                 </div>
               ))}

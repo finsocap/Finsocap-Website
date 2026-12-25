@@ -225,14 +225,13 @@ export default function ServicesPage() {
                     >
                       Details
                     </Link>
-                    <button
-                      type="button"
-                      onClick={() => openDownloadModal(service.name)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors cursor-pointer"
+                    <Link
+                      to={getServicePath(service.category, service.name)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
                     >
                       Apply Now
                       <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                    </Link>
                   </div>
                 </div>
               </div>

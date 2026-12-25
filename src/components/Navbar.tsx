@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { fetchPublicServices, PublicService } from "../services/api";
 import { useAppModal } from "../context/AppModalContext";
+import { getServicePath } from "../utils/seo";
 
 export default function Navbar() {
   const { openDownloadModal } = useAppModal();
@@ -157,14 +158,11 @@ export default function Navbar() {
                       {megaFilteredServices.length > 0 ? (
                         <div className="grid grid-cols-2 gap-2.5">
                           {megaFilteredServices.map((srv) => (
-                            <button
+                            <Link
                               key={srv.id}
-                              type="button"
-                              onClick={() => {
-                                setMegaOpen(false);
-                                openDownloadModal(srv.name);
-                              }}
-                              className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer group"
+                              to={getServicePath(srv.category, srv.name)}
+                              onClick={() => setMegaOpen(false)}
+                              className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group"
                             >
                               <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:bg-blue-100 transition-colors">
                                 <FileText className="w-4 h-4" />
@@ -177,7 +175,7 @@ export default function Navbar() {
                                   {srv.description || srv.category}
                                 </p>
                               </div>
-                            </button>
+                            </Link>
                           ))}
                         </div>
                       ) : (
