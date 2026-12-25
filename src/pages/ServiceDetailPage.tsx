@@ -19,6 +19,7 @@ import { trackEvent, trackPageView } from "../utils/analytics";
 import RequiredDocumentsCard from "../components/service-detail/RequiredDocumentsCard";
 import ServiceProcessTimeline from "../components/service-detail/ServiceProcessTimeline";
 import RelatedServicesSection from "../components/service-detail/RelatedServicesSection";
+import ServiceSeo from "../components/seo/ServiceSeo";
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -218,6 +219,7 @@ export default function ServiceDetailPage() {
 
   return (
     <div className="bg-[#f8fafc] text-[#0f172a] min-h-screen">
+      <ServiceSeo service={service} />
       {/* 2-Column Hero */}
       <section className="bg-gradient-to-br from-[#070B1A] via-[#172554] to-[#1e3a8a] text-white py-12 lg:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
