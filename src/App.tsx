@@ -5,6 +5,7 @@ import { AppModalProvider } from "./context/AppModalContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import DownloadAppModal from "./components/DownloadAppModal";
+import BottomAppDock from "./components/BottomAppDock";
 import HomePage from "./pages/HomePage";
 import AboutPage from "./pages/AboutPage";
 import ServicesPage from "./pages/ServicesPage";
@@ -118,6 +119,7 @@ export default function App() {
           </main>
           <Footer />
           <DownloadAppModal />
+          <BottomAppDock />
         </div>
       </AppModalProvider>
     </BrowserRouter>

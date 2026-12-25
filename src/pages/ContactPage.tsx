@@ -221,6 +221,21 @@ export default function ContactPage() {
           )}
         </div>
       </section>
+
+      {/* Bottom App Promo Banner */}
+      <section className="pb-16 lg:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <button
+          type="button"
+          onClick={() => openDownloadModal()}
+          className="w-full rounded-3xl overflow-hidden shadow-xl border border-slate-200/60 hover:shadow-2xl transition-shadow cursor-pointer group block"
+        >
+          <img
+            src="/images/partner-app-banner.jpg"
+            alt="Offer 100+ financial, tax & legal services with FinSoCap — Download Partner App"
+            className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+          />
+        </button>
+      </section>
     </div>
   );
 }

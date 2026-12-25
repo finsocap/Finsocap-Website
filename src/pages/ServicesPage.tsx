@@ -244,6 +244,20 @@ export default function ServicesPage() {
             </button>
           </div>
         )}
+        {/* Bottom App Promo Banner */}
+        <div className="pt-6">
+          <button
+            type="button"
+            onClick={() => openDownloadModal()}
+            className="w-full rounded-3xl overflow-hidden shadow-xl border border-slate-200/60 hover:shadow-2xl transition-shadow cursor-pointer group block"
+          >
+            <img
+              src="/images/partner-app-banner.jpg"
+              alt="Offer 100+ financial, tax & legal services with FinSoCap — Download Partner App"
+              className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+            />
+          </button>
+        </div>
       </section>
     </div>
   );

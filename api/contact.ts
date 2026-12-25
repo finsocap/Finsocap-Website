@@ -7,7 +7,7 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
-  const { name, phone, email, message, serviceName, source } = req.body || {};
+  const { name, phone, email, companyName, message, serviceName, source } = req.body || {};
   if (!name?.trim() || !phone?.trim()) {
     return res.status(400).json({ ok: false, error: "Name and mobile number are required." });
   }
@@ -31,6 +31,7 @@ export default async function handler(req: any, res: any) {
   const safeName = String(name).trim();
   const safePhone = String(phone).trim();
   const safeEmail = email ? String(email).trim() : "";
+  const safeCompany = companyName ? String(companyName).trim() : "";
   const safeMessage = message ? String(message).trim() : "";
   const safeService = serviceName ? String(serviceName).trim() : "General Partner Inquiry";
   const safeSource = source ? String(source).trim() : "Website";
@@ -46,6 +47,7 @@ export default async function handler(req: any, res: any) {
           <p><strong>Name:</strong> ${safeName}</p>
           <p><strong>Mobile:</strong> ${safePhone}</p>
           ${safeEmail ? `<p><strong>Email:</strong> ${safeEmail}</p>` : ""}
+          ${safeCompany ? `<p><strong>Company / Organisation:</strong> ${safeCompany}</p>` : ""}
           <p><strong>Service / Topic:</strong> ${safeService}</p>
           <p><strong>Source:</strong> ${safeSource}</p>
           ${safeMessage ? `<p><strong>Message:</strong><br/>${safeMessage}</p>` : ""}
@@ -114,6 +116,7 @@ export default async function handler(req: any, res: any) {
                             <p style="margin:0 0 6px;font-size:13px;color:#334155;">
                               <strong>Service / Topic:</strong> ${safeService}
                             </p>
+                            ${safeCompany ? `<p style="margin:0 0 6px;font-size:13px;color:#334155;"><strong>Company / Organisation:</strong> ${safeCompany}</p>` : ""}
                             <p style="margin:0;font-size:13px;color:#334155;">
                               <strong>Callback Number:</strong> ${safePhone}
                             </p>

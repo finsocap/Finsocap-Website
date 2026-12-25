@@ -292,29 +292,17 @@ export default function AboutPage() {
 
       {/* 6. JOIN OUR GROWING PARTNER NETWORK CTA BANNER */}
       <section className="py-16 lg:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="rounded-3xl bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#2563eb] p-8 sm:p-12 text-white flex flex-col lg:flex-row items-center justify-between gap-8 shadow-xl">
-          <div className="space-y-3 max-w-2xl text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-blue-100">
-              <Smartphone className="w-4 h-4" />
-              Start With Zero Setup Cost
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black">
-              Join Our Growing Partner Network Today
-            </h2>
-            <p className="text-sm sm:text-base text-blue-100">
-              Download the FinSoCap Partner Android App, complete your instant KYC, and start
-              offering 100+ financial and compliance services to your clients.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => openDownloadModal()}
-            className="inline-flex items-center gap-2.5 px-7 py-4 rounded-2xl bg-white text-slate-900 hover:bg-blue-50 font-black text-sm shadow-lg shrink-0 transition-colors cursor-pointer"
-          >
-            <Download className="w-4 h-4 text-blue-600" />
-            Download Android App
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => openDownloadModal()}
+          className="w-full rounded-3xl overflow-hidden shadow-xl border border-slate-200/60 hover:shadow-2xl transition-shadow cursor-pointer group block"
+        >
+          <img
+            src="/images/partner-app-banner.jpg"
+            alt="Offer 100+ financial, tax & legal services with FinSoCap — Download Partner App"
+            className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+          />
+        </button>
       </section>
     </div>
   );

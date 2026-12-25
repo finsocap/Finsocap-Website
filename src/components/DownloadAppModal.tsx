@@ -11,6 +11,8 @@ export default function DownloadAppModal() {
   const [showContact, setShowContact] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [companyName, setCompanyName] = useState("");
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -23,12 +25,14 @@ export default function DownloadAppModal() {
     setError("");
     setName("");
     setPhone("");
+    setEmail("");
+    setCompanyName("");
     closeDownloadModal();
   };
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
+    if (!name.trim() || !phone.trim() || !email.trim()) return;
     setSending(true);
     setError("");
     try {
@@ -38,6 +42,8 @@ export default function DownloadAppModal() {
         body: JSON.stringify({
           name: name.trim(),
           phone: phone.trim(),
+          email: email.trim(),
+          companyName: companyName.trim(),
           serviceName: selectedService || "General Partner Inquiry",
           source: "Download App Modal",
         }),
@@ -185,6 +191,21 @@ export default function DownloadAppModal() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="Mobile Number *"
+                    className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Email Address *"
+                    className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <input
+                    type="text"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    placeholder="Company / Organisation"
                     className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
