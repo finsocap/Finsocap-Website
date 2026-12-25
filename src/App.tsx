@@ -9,6 +9,7 @@ import BottomAppDock from "./components/BottomAppDock";
 import HomePage from "./pages/HomePage";
 import AboutPage from "./pages/AboutPage";
 import ServicesPage from "./pages/ServicesPage";
+import ServiceDetailPage from "./pages/ServiceDetailPage";
 import ContactPage from "./pages/ContactPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsConditionsPage from "./pages/TermsConditionsPage";
@@ -17,9 +18,9 @@ import NotFoundPage from "./pages/NotFoundPage";
 
 const ROUTE_META: Record<string, { title: string; description: string }> = {
   "/": {
-    title: "FinSoCap — India's B2B2C Financial, Tax & Compliance Partner Network",
+    title: "Finsocap | Financial, Tax & Legal Services for Partners",
     description:
-      "Launch your own Financial & Compliance Kendra with FinSoCap. Offer 100+ GST, ITR, FSSAI, MSME & Company Incorporation services and keep your commission upfront.",
+      "Offer 100+ financial, tax and legal services with Finsocap. Grow your business with expert support for GST, ITR, registrations and compliance.",
   },
   "/about": {
     title: "About Us — FinSoCap B2B2C Partner Ecosystem",
@@ -109,6 +110,7 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/services" element={<ServicesPage />} />
+              <Route path="/services/:categorySlug/:serviceSlug" element={<ServiceDetailPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
               <Route path="/terms" element={<TermsConditionsPage />} />

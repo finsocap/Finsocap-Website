@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ArrowRight,
   Check,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { fetchPublicServices, PublicService } from "../services/api";
 import { useAppModal } from "../context/AppModalContext";
+import { getServicePath } from "../utils/seo";
 
 export default function ServicesPage() {
   const { openDownloadModal } = useAppModal();
@@ -216,14 +218,22 @@ export default function ServicesPage() {
                       ? `${service.requiredDocuments.length} Docs Required`
                       : "Digital KYC & Docs"}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => openDownloadModal(service.name)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors cursor-pointer"
-                  >
-                    Apply Now
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      to={getServicePath(service.category, service.name)}
+                      className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors"
+                    >
+                      Details
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => openDownloadModal(service.name)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      Apply Now
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
