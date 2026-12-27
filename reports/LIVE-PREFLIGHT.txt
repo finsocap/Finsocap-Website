@@ -1,0 +1,22 @@
+https://www.finsocap.com/ 200  text/html; charset=utf-8 3523
+https://www.finsocap.com/services/goods-and-service-tax/gst-registration-sole-proprietorship 200  text/html; charset=utf-8 3523
+https://www.finsocap.com/about 200  text/html; charset=utf-8 3523
+https://www.finsocap.com/services 200  text/html; charset=utf-8 3523
+https://www.finsocap.com/insurance/life 200  text/html; charset=utf-8 3523
+https://www.finsocap.com/insurance/life/ 200  text/html; charset=utf-8 3523
+https://www.finsocap.com/emi-calculator 308 https://www.finsocap.com/services text/plain 15
+https://www.finsocap.com/robots.txt 200  text/plain; charset=utf-8 71
+https://www.finsocap.com/sitemap.xml 200  application/xml 1027
+https://www.finsocap.com/contact 200  text/html; charset=utf-8 3523
+https://www.finsocap.com/missing-seo-test 200  text/html; charset=utf-8 3523
+https://www.finsocap.com/terms 200  text/html; charset=utf-8 3523
+https://www.finsocap.com/privacy-policy 200  text/html; charset=utf-8 3523
+https://www.finsocap.com/delete-account 200  text/html; charset=utf-8 3523
+https://www.finsocap.com/terms-and-conditions 200  text/html; charset=utf-8 3523
+https://partners.finsocap.com/register 200  text/html; charset=utf-8 610
+https://partners.finsocap.com/sitemap.xml 200  text/html; charset=utf-8 610
+https://partners.finsocap.com/robots.txt 200  text/html; charset=utf-8 610
+https://partners.finsocap.com/login 200  text/html; charset=utf-8 610
+http://www.finsocap.com/ABOUT/ 308 https://www.finsocap.com/ABOUT/ text/plain 14
+http://finsocap.com/insurance/life 308 https://finsocap.com/insurance/life text/plain 14
+https://finsocap.com/ 308 https://www.finsocap.com/ text/plain 15

@@ -1,5 +1,6 @@
+import type { Page } from "../seo/pages";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Check,
@@ -13,16 +14,18 @@ import {
   Search,
   ShieldCheck,
 } from "lucide-react";
-import { fetchPublicServices, PublicService } from "../services/api";
+import { useServices } from "../services/api";
 import { useAppModal } from "../context/AppModalContext";
-import { getServicePath } from "../utils/seo";
 
-export default function ServicesPage() {
+export default function ServicesPage({ page }: { page: Page }) {
+  const navigate = useNavigate();
   const { openDownloadModal } = useAppModal();
-  const [services, setServices] = useState<PublicService[]>([]);
-  const [loading, setLoading] = useState(true);
+  const services = useServices();
+
   const [search, setSearch] = useState("");
-  const [activeCategory, setActiveCategory] = useState("All");
+  const activeCategory = page.category || "All";
+  const categoryUrl = (name: string) =>
+    services.find((s) => s.category === name)?.categoryPath || "/services";
   const pillsRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -40,19 +43,6 @@ export default function ServicesPage() {
   const scrollPills = (dir: "left" | "right") => {
     pillsRef.current?.scrollBy({ left: dir === "left" ? -240 : 240, behavior: "smooth" });
   };
-
-  useEffect(() => {
-    let mounted = true;
-    fetchPublicServices().then((data) => {
-      if (mounted) {
-        setServices(data);
-        setLoading(false);
-      }
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   const categories = useMemo(() => {
     const unique = Array.from(new Set(services.map((s) => s.category).filter(Boolean)));
@@ -79,14 +69,14 @@ export default function ServicesPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-bold tracking-wider uppercase text-blue-200">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            Live B2B2C Service Catalog
+            <Link to="/">Home</Link> / <Link to="/services">Services</Link>{" "}
+            {page.category && " / " + page.category}
           </span>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">
-            100+ Financial, Tax &amp; Compliance Services
+            {page.category ? page.title.split(" in India |")[0] : "Financial, Tax & Business Services"}
           </h1>
           <p className="text-sm sm:text-base text-slate-200 max-w-2xl">
-            Browse all live services available on the FinSoCap Partner Android App. Tap &ldquo;Apply
-            Now&rdquo; on any service to launch it in the app and start earning upfront margins.
+            {page.description} Choose a service to send a direct enquiry.
           </p>
         </div>
       </section>
@@ -103,6 +93,7 @@ export default function ServicesPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search the service catalogue"
                 placeholder="Search GST, ITR, FSSAI, Trademark, Private Limited..."
                 className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
@@ -115,7 +106,7 @@ export default function ServicesPage() {
               <LayoutGrid className="w-4 h-4 text-blue-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={activeCategory}
-                onChange={(e) => setActiveCategory(e.target.value)}
+                onChange={(e) => navigate(categoryUrl(e.target.value))}
                 aria-label="Filter by category"
                 className="appearance-none w-full sm:w-auto pl-10 pr-9 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
               >
@@ -139,10 +130,10 @@ export default function ServicesPage() {
               {categories.map((cat) => {
                 const isActive = activeCategory === cat;
                 return (
-                  <button
+                  <Link
                     key={cat}
-                    type="button"
-                    onClick={() => setActiveCategory(cat)}
+                    to={categoryUrl(cat)}
+                    aria-current={isActive ? "page" : undefined}
                     className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                       isActive
                         ? "bg-blue-600 text-white shadow-xs"
@@ -151,7 +142,7 @@ export default function ServicesPage() {
                   >
                     {isActive && <Check className="w-3.5 h-3.5" />}
                     {cat}
-                  </button>
+                  </Link>
                 );
               })}
             </div>
@@ -178,16 +169,7 @@ export default function ServicesPage() {
         </div>
 
         {/* Services Grid */}
-        {loading ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3, 4, 5, 6].map((n) => (
-              <div
-                key={n}
-                className="h-56 rounded-2xl bg-white border border-slate-200 p-6 animate-pulse"
-              />
-            ))}
-          </div>
-        ) : filteredServices.length > 0 ? (
+        {filteredServices.length > 0 ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredServices.map((service) => (
               <div
@@ -201,21 +183,21 @@ export default function ServicesPage() {
                     </span>
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
                       <Clock className="w-3.5 h-3.5" />
-                      {service.processingTime || "3 - 7 Days"}
+                      {service.processingTime || "Ask about timing"}
                     </span>
                   </div>
-                  <h3 className="text-lg font-black text-slate-900 mb-2">{service.name}</h3>
+                  <h2 className="text-lg font-black text-slate-900 mb-2">{service.name}</h2>
                   <p className="text-sm text-slate-600 line-clamp-3 mb-4">
                     {service.description ||
-                      "End-to-end expert filing, document verification, and certificate delivery via FinSoCap Partner App."}
+                      "End-to-end expert filing, document verification, and certificate delivery via Finsocap Partner App."}
                   </p>
                 </div>
 
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                   <div className="inline-flex items-center gap-2 text-xs text-slate-500 font-medium">
-                    {(service.startingClientPrice || service.price || 0) > 0 ? (
+                    {(service.startingClientPrice || 0) > 0 ? (
                       <span className="text-sm font-black text-slate-900">
-                        ₹{(service.startingClientPrice || service.price || 0).toLocaleString("en-IN")}
+                        ₹{(service.startingClientPrice || 0).toLocaleString("en-IN")}
                       </span>
                     ) : (
                       <>
@@ -230,13 +212,15 @@ export default function ServicesPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Link
-                      to={getServicePath(service.category, service.name)}
+                      to={service.path}
+                      aria-label={"Details for " + service.name}
                       className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors"
                     >
                       Details
                     </Link>
                     <Link
-                      to={getServicePath(service.category, service.name)}
+                      to={service.path + "#request"}
+                      aria-label={"Request " + service.name}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
                     >
                       Apply Now
@@ -250,8 +234,8 @@ export default function ServicesPage() {
         ) : (
           <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4">
             <p className="text-slate-600 text-sm">
-              No services matched your filter. Try clearing the search or download the FinSoCap
-              Partner App to view the full catalog.
+              No services matched your filter. Try clearing the search or download the Finsocap Partner App to
+              view the full catalog.
             </p>
             <button
               type="button"
@@ -270,11 +254,24 @@ export default function ServicesPage() {
             onClick={() => openDownloadModal()}
             className="w-full rounded-3xl overflow-hidden shadow-xl border border-slate-200/60 hover:shadow-2xl transition-shadow cursor-pointer group block"
           >
-            <img
-              src="/images/partner-app-banner.jpg"
-              alt="Offer 100+ financial, tax & legal services with FinSoCap — Download Partner App"
-              className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
-            />
+            <picture>
+              <source
+                type="image/avif"
+                srcSet="/images/optimized/partner-app-480.avif 480w, /images/optimized/partner-app-840.avif 840w, /images/optimized/partner-app-1300.avif 1300w"
+                sizes="(max-width: 1200px) 95vw, 1200px"
+              />
+              <img
+                src="/images/partner-app-banner.jpg"
+                alt="Download the Finsocap Partner App for Android"
+                width="1300"
+                height="350"
+                loading="lazy"
+                decoding="async"
+                srcSet="/images/optimized/partner-app-480.webp 480w, /images/optimized/partner-app-840.webp 840w, /images/optimized/partner-app-1300.webp 1300w"
+                sizes="(max-width: 1200px) 95vw, 1200px"
+                className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+              />
+            </picture>
           </button>
         </div>
       </section>

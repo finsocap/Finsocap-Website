@@ -19,8 +19,7 @@ export default function BottomAppDock() {
         transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
         className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[280px] sm:w-[440px] h-20 sm:h-24 rounded-t-full pointer-events-none blur-2xl -z-10"
         style={{
-          background:
-            "radial-gradient(ellipse at center bottom, #14B8A6 0%, #4F46E5 45%, transparent 75%)",
+          background: "radial-gradient(ellipse at center bottom, #14B8A6 0%, #4F46E5 45%, transparent 75%)",
         }}
       />
 
@@ -43,7 +42,7 @@ export default function BottomAppDock() {
             className="inline-flex items-center gap-2 px-4 sm:px-7 py-2.5 sm:py-3 rounded-t-2xl bg-gradient-to-r from-[#172554] via-[#1e3a8a] to-[#0d9488] text-white text-xs sm:text-base font-extrabold whitespace-nowrap cursor-pointer"
           >
             <Smartphone className="w-4 h-4 text-teal-200" />
-            <span>Download FinSoCap App</span>
+            <span>Download Finsocap App</span>
             {expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
           </button>
 
@@ -78,46 +77,48 @@ export default function BottomAppDock() {
             style={{ background: "radial-gradient(circle, #14B8A6 0%, #10B981 40%, transparent 72%)" }}
           />
           <div className="relative z-10 px-4 py-6 sm:py-8">
-          <div className="max-w-xl mx-auto text-center space-y-3">
-            <Link to="/" onClick={() => setExpanded(false)} className="inline-block">
-              <img
-                src="/images/Finsocap_logo.png"
-                alt="FinSoCap"
-                className="h-8 w-auto mx-auto object-contain"
-              />
-            </Link>
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">
-              Offer 100+ Financial, Tax &amp; Legal Services
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#10B981] to-[#4F46E5] font-extrabold">
-                Fast &amp; Profitable for Partners
-              </span>
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-500">
-              Official FinSoCap Partner Android App — Keep your commission upfront &amp; track
-              filings live.
-            </p>
-            <div className="pt-2">
-              <a
-                href={PARTNER_APP_URL}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() =>
-                  trackEvent("file_download", {
-                    file_name: "finsocap_partner_apk",
-                    cta_location: "bottom_app_dock",
-                  })
-                }
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-md transition-colors"
-              >
-                <Download className="w-4 h-4 text-[#10B981]" />
-                <span>Download Android App</span>
-              </a>
+            <div className="max-w-xl mx-auto text-center space-y-3">
+              <Link to="/" onClick={() => setExpanded(false)} className="inline-block">
+                <img
+                  src="/images/Finsocap_logo.png"
+                  width="2160"
+                  height="546"
+                  srcSet="/images/optimized/finsocap-180.webp 180w, /images/optimized/finsocap-360.webp 360w, /images/optimized/finsocap-540.webp 540w"
+                  sizes="150px"
+                  alt="Finsocap"
+                  className="h-8 w-auto mx-auto object-contain"
+                />
+              </Link>
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">
+                Offer 100+ Financial, Tax &amp; Legal Services
+                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#10B981] to-[#4F46E5] font-extrabold">
+                  Fast &amp; Profitable for Partners
+                </span>
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-500">
+                Official Finsocap Partner Android App — Keep your commission upfront &amp; track filings live.
+              </p>
+              <div className="pt-2">
+                <a
+                  href={PARTNER_APP_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() =>
+                    trackEvent("file_download", {
+                      file_name: "finsocap_partner_apk",
+                      cta_location: "bottom_app_dock",
+                    })
+                  }
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-md transition-colors"
+                >
+                  <Download className="w-4 h-4 text-[#10B981]" />
+                  <span>Download Android App</span>
+                </a>
+              </div>
             </div>
-          </div>
           </div>
         </div>
       )}
     </div>
   );
 }
-

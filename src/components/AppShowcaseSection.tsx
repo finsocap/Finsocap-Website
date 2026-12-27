@@ -52,7 +52,7 @@ const CHAPTERS: ChapterData[] = [
     screen: "/images/showcase/screen-1.jpeg",
     cardA: {
       icon: "link",
-      title: "Your Shop / Desk ↔ 100+ Finsocap Experts",
+      title: "Your Shop / Desk ↔ Finsocap team",
       subtitle: "Zero backend headache",
       shimmer: true,
     },
@@ -83,7 +83,7 @@ const CHAPTERS: ChapterData[] = [
     id: "readiness",
     num: "03",
     badge: "03 • START EARNING DAY ONE",
-    headline: "Every Walk-In Customer Becomes Recurring Income",
+    headline: "Help Returning Customers With Repeat Filings",
     copy: "From GST registration and monthly filings to FSSAI and business licences—every shopkeeper and trader around you needs these services repeatedly.",
     screen: "/images/showcase/screen-3.jpeg",
     cardA: {
@@ -102,12 +102,12 @@ const CHAPTERS: ChapterData[] = [
     num: "04",
     badge: "04 • YOUR DIGITAL COMMAND CENTER",
     headline: "Run Your Entire Compliance Business From One App",
-    copy: "Log in to your dedicated franchise portal to check wholesale partner rates, submit client documents in 2 minutes, and manage your profit ledger effortlessly.",
+    copy: "Log in to your dedicated franchise portal to check wholesale partner rates, submit client documents, and manage your profit ledger effortlessly.",
     screen: "/images/showcase/screen-4.jpeg",
     cardA: {
       icon: "shield",
-      title: "256-Bit Encrypted Partner Portal",
-      subtitle: "Bank-grade document security",
+      title: "Partner Portal",
+      subtitle: "Manage service requests",
     },
     cardB: {
       title: "Wholesale Partner Rate Cards Inside",
@@ -120,7 +120,7 @@ const CHAPTERS: ChapterData[] = [
     badge: "05 • TOTAL FINANCIAL CONTROL",
     headline: "Your Profit & Settlements, Crystal Clear",
     copy: "See your upfront commission clearly. Pay Finsocap's net service settlement via instant UPI QR only when you're ready to unlock the final certificate—backed by a Dedicated Relationship Manager.",
-    screen: "/images/showcase/screen-8.jpeg",
+    screen: "Partner dashboard",
     cardA: {
       icon: "wallet",
       title: "Instant Upfront Commission",
@@ -137,8 +137,8 @@ const CHAPTERS: ChapterData[] = [
     num: "06",
     badge: "06 • TRANSPARENT PARTNER MARGINS",
     headline: "Know Your Exact Profit Before Taking Any Order",
-    copy: "Browse 99+ services with pre-calculated client fees, zero hidden govt fee surprises, and guaranteed delivery timelines so you can quote customers with 100% confidence.",
-    screen: "/images/showcase/screen-7.jpeg",
+    copy: "Compare client prices and estimated processing times. Confirm separate government charges before you quote a customer.",
+    screen: "Service directory",
     cardA: {
       icon: "check",
       title: "Instant Upfront Commission • GST Registration",
@@ -146,7 +146,7 @@ const CHAPTERS: ChapterData[] = [
       shimmer: true,
     },
     cardB: {
-      title: "3-Day Guaranteed Turnaround",
+      title: "Processing time estimates",
       subtitle: "Live SLA Sync",
     },
   },
@@ -156,11 +156,11 @@ const CHAPTERS: ChapterData[] = [
     badge: "07 • ZERO FOLLOW-UP HEADACHE",
     headline: "Live Status Tracking & Instant Certificate Download",
     copy: "Never chase backend teams for updates. Track every file from submission to Step 5 completion in real time, download official certificates in one tap, and delight your clients.",
-    screen: "/images/showcase/screen-6.jpeg",
+    screen: "Application tracker",
     cardA: {
       icon: "progress",
       title: "Step 5: Completed • Certificate Ready",
-      subtitle: "FSSAI & GST Filings • 100% Verified",
+      subtitle: "FSSAI & GST Filings • Status updates",
     },
     cardB: {
       title: "Zero Payout Delays • Verified Filings",
@@ -172,8 +172,8 @@ const CHAPTERS: ChapterData[] = [
     num: "08",
     badge: "08 • SCALABLE FRANCHISE GROWTH",
     headline: "Build a Long-Term Asset With Repeat Clients",
-    copy: "Track your monthly business volume, monitor owned customers (15 Active Clients), and turn one-time registrations into monthly GST & tax compliance retainers.",
-    screen: "/images/showcase/screen-9.jpeg",
+    copy: "Track your monthly business volume, monitor owned customers, and turn one-time registrations into monthly GST & tax compliance retainers.",
+    screen: "Business overview",
     cardA: {
       icon: "volume",
       title: "Repeat B2B Portfolio • Active Clients",
@@ -222,6 +222,7 @@ export default function AppShowcaseSection() {
 
   return (
     <section
+      id="partner-app"
       ref={containerRef}
       className="relative h-[800vh] w-full bg-[#F8FAFC]"
       aria-label="Finsocap Partner App Interactive Showcase"
@@ -265,7 +266,7 @@ export default function AppShowcaseSection() {
           <div className="hidden lg:grid lg:grid-cols-[1fr_auto_1fr] items-center gap-10 xl:gap-14 w-full">
             {/* Left Kinetic Copy */}
             <div className="pr-4">
-              <AnimatePresence mode="wait">
+              <AnimatePresence initial={false} mode="wait">
                 <motion.div
                   key={chapter.id + "-left"}
                   initial={{ opacity: 0, y: 30 }}
@@ -290,14 +291,19 @@ export default function AppShowcaseSection() {
               <PhoneScreenStack smoothProgress={smoothProgress} />
               <img
                 src="/images/showcase/phone-frame.png"
-                alt="iPhone Frame"
+                alt=""
+                width="487"
+                height="997"
+                loading="lazy"
+                srcSet="/images/optimized/phone-frame-244.webp 244w, /images/optimized/phone-frame-487.webp 487w"
+                sizes="260px"
                 className="relative z-30 w-full h-full object-contain pointer-events-none drop-shadow-2xl"
               />
             </div>
 
             {/* Right Looping Floating Widgets */}
             <div className="pl-2 space-y-4 max-w-sm">
-              <AnimatePresence mode="wait">
+              <AnimatePresence initial={false} mode="wait">
                 <motion.div
                   key={chapter.id + "-right"}
                   initial={{ opacity: 0, x: 24 }}
@@ -337,12 +343,17 @@ export default function AppShowcaseSection() {
               <PhoneScreenStack smoothProgress={smoothProgress} />
               <img
                 src="/images/showcase/phone-frame.png"
-                alt="iPhone Frame"
+                alt=""
+                width="487"
+                height="997"
+                loading="lazy"
+                srcSet="/images/optimized/phone-frame-244.webp 244w, /images/optimized/phone-frame-487.webp 487w"
+                sizes="260px"
                 className="relative z-30 w-full h-full object-contain pointer-events-none drop-shadow-xl"
               />
             </div>
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false} mode="wait">
               <motion.div
                 key={chapter.id + "-tablet"}
                 initial={{ opacity: 0, y: 20 }}
@@ -354,9 +365,7 @@ export default function AppShowcaseSection() {
                 <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-[11px] font-extrabold uppercase tracking-widest text-indigo-700">
                   {chapter.badge}
                 </span>
-                <h2 className="text-2xl font-black text-slate-900 leading-tight">
-                  {chapter.headline}
-                </h2>
+                <h2 className="text-2xl font-black text-slate-900 leading-tight">{chapter.headline}</h2>
                 <p className="text-sm text-slate-600 leading-relaxed">{chapter.copy}</p>
                 <motion.div
                   animate={{ y: [-5, 5, -5] }}
@@ -375,7 +384,12 @@ export default function AppShowcaseSection() {
                 <PhoneScreenStack smoothProgress={smoothProgress} />
                 <img
                   src="/images/showcase/phone-frame.png"
-                  alt="iPhone Frame"
+                  alt=""
+                  width="487"
+                  height="997"
+                  loading="lazy"
+                  srcSet="/images/optimized/phone-frame-244.webp 244w, /images/optimized/phone-frame-487.webp 487w"
+                  sizes="260px"
                   className="relative z-30 w-full h-full object-contain pointer-events-none drop-shadow-xl"
                 />
                 {/* Compact Floating Looping Pill */}
@@ -390,7 +404,7 @@ export default function AppShowcaseSection() {
             </div>
 
             <div className="shrink-0 w-full">
-              <AnimatePresence mode="wait">
+              <AnimatePresence initial={false} mode="wait">
                 <motion.div
                   key={chapter.id + "-mobile"}
                   initial={{ opacity: 0, y: 12 }}
@@ -402,12 +416,8 @@ export default function AppShowcaseSection() {
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 block">
                     {chapter.badge}
                   </span>
-                  <h3 className="text-base font-black text-slate-900 leading-snug">
-                    {chapter.headline}
-                  </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
-                    {chapter.copy}
-                  </p>
+                  <h2 className="text-base font-black text-slate-900 leading-snug">{chapter.headline}</h2>
+                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">{chapter.copy}</p>
                   <div className="flex items-center gap-1.5 pt-1">
                     {CHAPTERS.map((c, i) => (
                       <span
@@ -428,11 +438,7 @@ export default function AppShowcaseSection() {
   );
 }
 
-function PhoneScreenStack({
-  smoothProgress,
-}: {
-  smoothProgress: MotionValue<number>;
-}) {
+function PhoneScreenStack({ smoothProgress }: { smoothProgress: MotionValue<number> }) {
   return (
     <div
       className="z-10 bg-transparent"
@@ -451,7 +457,14 @@ function PhoneScreenStack({
         <PhoneScreenLayer
           key={chap.id}
           src={chap.screen}
-          alt={chap.headline}
+          alt={
+            [
+              "Partner app introduction for local service centres",
+              "How partners collect fees and keep their margin",
+              "Partner services and commission overview",
+              "Finsocap partner sign-in screen",
+            ][idx] || chap.headline
+          }
           index={idx}
           total={CHAPTERS.length}
           smoothProgress={smoothProgress}
@@ -485,33 +498,81 @@ function PhoneScreenLayer({
   const inputRange = isFirst
     ? [0, end - overlap, end]
     : isLast
-    ? [start - overlap, start, 1]
-    : [start - overlap, start, end - overlap, end];
+      ? [start - overlap, start, 1]
+      : [start - overlap, start, end - overlap, end];
 
   const opacity = useTransform(
     smoothProgress,
     inputRange,
-    isFirst ? [1, 1, 0] : isLast ? [0, 1, 1] : [0, 1, 1, 0]
+    isFirst ? [1, 1, 0] : isLast ? [0, 1, 1] : [0, 1, 1, 0],
   );
 
   const y = useTransform(
     smoothProgress,
     inputRange,
-    isFirst ? [0, 0, -18] : isLast ? [22, 0, 0] : [22, 0, 0, -18]
+    isFirst ? [0, 0, -18] : isLast ? [22, 0, 0] : [22, 0, 0, -18],
   );
 
   const scale = useTransform(
     smoothProgress,
     inputRange,
-    isFirst ? [1, 1, 0.96] : isLast ? [1.03, 1, 1] : [1.03, 1, 1, 0.96]
+    isFirst ? [1, 1, 0.96] : isLast ? [1.03, 1, 1] : [1.03, 1, 1, 0.96],
   );
 
+  // Illustrate authenticated screens without publishing customer records or account balances.
+  if (!src.startsWith("/")) {
+    const rows = [
+      ["Service applications", "Client portfolio", "Payment history", "Partner support"],
+      ["GST registration", "Income tax returns", "Accounting", "Business registration"],
+      ["Request received", "Under review", "In progress", "Completed"],
+      ["Monthly activity", "Service requests", "Client relationships", "Payment summary"],
+    ][index - 4];
+    return (
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity, y, scale }}
+        className="absolute inset-0 bg-slate-50 pt-[21%] px-[6%] text-slate-900"
+      >
+        <div className="text-[9px] font-bold uppercase tracking-wider text-teal-700">Finsocap · Example</div>
+        <p className="my-2 text-base font-black leading-tight">{src}</p>
+        <div className="bg-gradient-to-br from-blue-950 to-indigo-600 p-3 rounded-xl text-white text-xs font-bold">
+          {alt}
+          <div className="flex gap-1 mt-4">
+            {rows.map((v, i) => (
+              <span
+                key={v}
+                className={i < 3 ? "bg-teal-300 h-1 flex-1 rounded" : "bg-white/30 flex-1 rounded"}
+              />
+            ))}
+          </div>
+        </div>
+        {rows.map((row, i) => (
+          <div
+            key={row}
+            className="flex items-center gap-2 my-2 bg-white border border-slate-100 rounded-lg p-2 text-[10px] font-semibold"
+          >
+            <span className="rounded-lg p-1.5 bg-blue-50 text-blue-700">0{i + 1}</span>
+            {row}
+          </div>
+        ))}
+      </motion.div>
+    );
+  }
   return (
     <motion.img
       src={src}
       alt={alt}
-      loading="eager"
-      decoding="sync"
+      width="473"
+      height="1024"
+      loading="lazy"
+      decoding="async"
+      srcSet={[240, 473]
+        .map(
+          (w) =>
+            "/images/optimized/partner-" + src.split("/").pop()!.split(".")[0] + "-" + w + ".webp " + w + "w",
+        )
+        .join(", ")}
+      sizes="245px"
       style={{
         opacity,
         y,
@@ -596,13 +657,7 @@ function FloatingCardA({ card }: { card: ChapterData["cardA"] }) {
   );
 }
 
-function FloatingCardB({
-  card,
-  onCtaClick,
-}: {
-  card: ChapterData["cardB"];
-  onCtaClick: () => void;
-}) {
+function FloatingCardB({ card, onCtaClick }: { card: ChapterData["cardB"]; onCtaClick: () => void }) {
   if (card.isCta) {
     return (
       <button

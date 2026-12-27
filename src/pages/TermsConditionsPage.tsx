@@ -10,7 +10,7 @@ export default function TermsConditionsPage() {
             Terms &amp; Conditions
           </h1>
           <p className="text-xs text-slate-500">
-            Effective Date: January 1, 2026 | FinSoCap Enterprise (India)
+            Effective Date: January 1, 2026 | Finsocap Enterprise (India)
           </p>
         </div>
 
@@ -19,12 +19,12 @@ export default function TermsConditionsPage() {
             <h2 className="text-lg font-black text-slate-900">1. Acceptance of Terms</h2>
             <p>
               By accessing <strong>finsocap.com</strong>, downloading the{" "}
-              <strong>FinSoCap Partner Android App</strong>, or registering as a FinSoCap Partner,
+              <strong>Finsocap Partner Android App</strong>, or registering as a Finsocap Partner,
               you agree to be bound by these Terms &amp; Conditions. If you do not agree, please do
               not use our platform or services.
             </p>
             <p className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
-              <strong>Non-Government Affiliation Notice:</strong> FinSoCap Enterprise is a private
+              <strong>Non-Government Affiliation Notice:</strong> Finsocap Enterprise is a private
               B2B2C technology and compliance facilitation platform and is <strong>not</strong>{" "}
               affiliated with, endorsed by, or representing any Indian government department or
               authority.
@@ -37,14 +37,14 @@ export default function TermsConditionsPage() {
             </h2>
             <ul className="list-disc pl-5 space-y-1.5">
               <li>
-                FinSoCap operates a B2B2C partner ecosystem. Independent Partners onboarded via the
-                FinSoCap Partner Android App act as authorized local facilitators—not employees or
-                legal agents of FinSoCap.
+                Finsocap operates a B2B2C partner ecosystem. Independent Partners onboarded via the
+                Finsocap Partner Android App act as authorized local facilitators—not employees or
+                legal agents of Finsocap.
               </li>
               <li>
                 <strong>Upfront Margin Model:</strong> Partners collect 100% of the service fee
                 directly from their walk-in clients, retain their partner margin upfront, and pay
-                only the net wholesale service fee to FinSoCap via UPI QR or approved payment
+                only the net wholesale service fee to Finsocap via UPI QR or approved payment
                 methods to unlock final processing/certificates.
               </li>
               <li>
@@ -60,7 +60,7 @@ export default function TermsConditionsPage() {
             </h2>
             <p>
               To become a Partner, you must be at least 18 years old and provide accurate PAN,
-              Aadhaar, and business/shop details. FinSoCap reserves the right to approve, suspend,
+              Aadhaar, and business/shop details. Finsocap reserves the right to approve, suspend,
               or reject any Partner application if submitted documents are incomplete, forged, or
               non-compliant.
             </p>
@@ -85,7 +85,7 @@ export default function TermsConditionsPage() {
             <p>
               Once a net wholesale settlement is paid and government portal filing or specialist
               work has commenced, the fee is non-refundable. If an order cannot be processed due to
-              an internal error attributable solely to FinSoCap before filing, the net settlement
+              an internal error attributable solely to Finsocap before filing, the net settlement
               amount will be refunded or credited to the Partner&apos;s account within 5–7 working
               days.
             </p>
@@ -95,7 +95,7 @@ export default function TermsConditionsPage() {
             <h2 className="text-lg font-black text-slate-900">6. Prohibited Conduct</h2>
             <p>
               Partners shall not submit fraudulent client documents, misrepresent government
-              affiliation, overcharge beyond agreed/disclosed terms, or attempt to bypass FinSoCap
+              affiliation, overcharge beyond agreed/disclosed terms, or attempt to bypass Finsocap
               platform security. Violation may result in immediate account termination and legal
               action.
             </p>
@@ -106,8 +106,8 @@ export default function TermsConditionsPage() {
               7. Limitation of Liability &amp; Governing Law
             </h2>
             <p>
-              FinSoCap&apos;s maximum liability for any claim arising out of a service order shall
-              not exceed the net wholesale settlement fee received by FinSoCap for that specific
+              Finsocap&apos;s maximum liability for any claim arising out of a service order shall
+              not exceed the net wholesale settlement fee received by Finsocap for that specific
               order. These terms are governed by the laws of India, with exclusive jurisdiction in
               the courts of Ghaziabad, Uttar Pradesh.
             </p>

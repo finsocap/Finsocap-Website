@@ -1,0 +1,8 @@
+200 https://partners.finsocap.com/login
+200 https://partners.finsocap.com/register
+200 https://tutorial.gst.gov.in/userguide/registration/Apply_for_Registration_Normal_Taxpayer.htm
+403 https://www.udyamregistration.gov.in/Important.aspx
+403 https://www.mca.gov.in/content/mca/global/en/help-faq/faqs/company-services/incorporation.html
+200 https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/file-itr-1-sahaj-online
+200 https://www.google.com/maps/search/?api=1&query=717%2FF-2%20Anmol%20Apartments%20Radha%20Krishna%20Marg%20Ghaziabad%20201005
+200 https://ipindia.gov.in/pages/trade-marks/learn/forms-and-official-fees

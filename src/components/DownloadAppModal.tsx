@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, Smartphone, CheckCircle2, ShieldCheck, IndianRupee, Download, Send } from "lucide-react";
 import { useAppModal } from "../context/AppModalContext";
 import { trackEvent } from "../utils/analytics";
 
 const PARTNER_APP_URL =
-  import.meta.env.VITE_PARTNER_APP_URL || "https://github.com/finsocap/Finsocap-Website/releases/download/v1.0.1/Finsocap.2.0.apk";
+  import.meta.env.VITE_PARTNER_APP_URL ||
+  "https://github.com/finsocap/Finsocap-Website/releases/download/v1.0.1/Finsocap.2.0.apk";
 
 export default function DownloadAppModal() {
-  const { isOpen, selectedService, closeDownloadModal } = useAppModal();
+  const { lead, isOpen, selectedService, closeDownloadModal } = useAppModal();
   const [showContact, setShowContact] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -17,6 +18,13 @@ export default function DownloadAppModal() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (lead && isOpen) {
+      setShowContact(true);
+      if (lead.includes("@")) setEmail(lead);
+      else setPhone(lead);
+    }
+  }, [lead, isOpen]);
   if (!isOpen) return null;
 
   const handleClose = () => {
@@ -55,7 +63,6 @@ export default function DownloadAppModal() {
       setSent(true);
       trackEvent("generate_lead", {
         form_name: "download_modal_callback",
-        service_name: selectedService || "general",
       });
     } catch (err: any) {
       setError(err?.message || "Failed to send request.");
@@ -75,7 +82,7 @@ export default function DownloadAppModal() {
             </div>
             <div>
               <span className="text-[10px] font-extrabold uppercase tracking-widest text-blue-200 block">
-                FinSoCap Partner App
+                Finsocap Partner App
               </span>
               <h3 className="text-lg font-black leading-tight">Download the Android App</h3>
             </div>
@@ -93,14 +100,16 @@ export default function DownloadAppModal() {
         <div className="p-6 space-y-5">
           {selectedService && (
             <div className="px-4 py-3 rounded-2xl bg-blue-50 border border-blue-200/80 text-xs">
-              <span className="text-blue-600 font-bold block uppercase text-[10px] tracking-wider">Selected Service</span>
+              <span className="text-blue-600 font-bold block uppercase text-[10px] tracking-wider">
+                Selected Service
+              </span>
               <span className="text-slate-900 font-black text-sm">{selectedService}</span>
             </div>
           )}
 
           <p className="text-sm text-slate-600 leading-relaxed">
             Partner Registration &amp; all client Service Applications happen exclusively on the{" "}
-            <strong className="text-slate-900">FinSoCap Partner Android App</strong>.
+            <strong className="text-slate-900">Finsocap Partner Android App</strong>.
           </p>
 
           <div className="space-y-3">
@@ -121,7 +130,10 @@ export default function DownloadAppModal() {
                 desc: "Collect fees directly from clients, keep your margin, and settle only net fees.",
               },
             ].map((b, i) => (
-              <div key={i} className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <div
+                key={i}
+                className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/70"
+              >
                 <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
                   <b.icon className="w-4 h-4" />
                 </div>
@@ -141,7 +153,6 @@ export default function DownloadAppModal() {
               onClick={() =>
                 trackEvent("file_download", {
                   file_name: "finsocap_partner_apk",
-                  service_name: selectedService || "general",
                   cta_location: "download_app_modal",
                 })
               }
@@ -182,6 +193,7 @@ export default function DownloadAppModal() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    aria-label="Your Name *"
                     placeholder="Your Name *"
                     className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
@@ -190,6 +202,7 @@ export default function DownloadAppModal() {
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
+                    aria-label="Mobile Number *"
                     placeholder="Mobile Number *"
                     className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
@@ -198,6 +211,7 @@ export default function DownloadAppModal() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    aria-label="Email Address *"
                     placeholder="Email Address *"
                     className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
@@ -205,6 +219,7 @@ export default function DownloadAppModal() {
                     type="text"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
+                    aria-label="Company / Organisation"
                     placeholder="Company / Organisation"
                     className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
@@ -226,4 +241,3 @@ export default function DownloadAppModal() {
     </div>
   );
 }
-

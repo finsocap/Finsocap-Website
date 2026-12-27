@@ -1,0 +1,96 @@
+{
+  "apkHead": 200,
+  "results": [
+    [
+      "/",
+      200,
+      "text/html; charset=utf-8",
+      "",
+      190137
+    ],
+    [
+      "/services",
+      200,
+      "text/html; charset=utf-8",
+      "",
+      363593
+    ],
+    [
+      "/services/registrations",
+      200,
+      "text/html; charset=utf-8",
+      "",
+      169232
+    ],
+    [
+      "/services/goods-and-service-tax/gst-registration-sole-proprietorship",
+      200,
+      "text/html; charset=utf-8",
+      "",
+      126793
+    ],
+    [
+      "/about",
+      200,
+      "text/html; charset=utf-8",
+      "",
+      121761
+    ],
+    [
+      "/terms",
+      301,
+      "text/plain; charset=utf-8",
+      "https://www.finsocap.com/terms-and-conditions",
+      17
+    ],
+    [
+      "/sitemap.xml",
+      200,
+      "application/xml; charset=utf-8",
+      "",
+      417
+    ],
+    [
+      "/sitemap-services.xml",
+      200,
+      "application/xml; charset=utf-8",
+      "",
+      12267
+    ],
+    [
+      "/insurance/life/",
+      410,
+      "text/html; charset=utf-8",
+      "",
+      15071
+    ],
+    [
+      "/emi-calculator",
+      410,
+      "text/html; charset=utf-8",
+      "",
+      15071
+    ],
+    [
+      "/services/nope",
+      404,
+      "text/html; charset=utf-8",
+      "",
+      15071
+    ],
+    [
+      "/images/showcase/screen-6.jpeg",
+      410,
+      "text/plain; charset=utf-8",
+      "",
+      4
+    ],
+    [
+      "/share/home.png",
+      200,
+      "image/png",
+      "",
+      163745
+    ]
+  ]
+}

@@ -18,8 +18,8 @@ const STEPS = [
   },
   {
     step: "04",
-    title: "Receive your results",
-    desc: "Our experts complete the service and share the result.",
+    title: "Track your request",
+    desc: "Ask about progress and how you will receive the result.",
   },
 ];
 
@@ -33,16 +33,13 @@ export default function ServiceProcessTimeline() {
         <h2 className="text-lg sm:text-xl font-bold text-slate-900">How It Works</h2>
       </div>
 
-      <div className="relative space-y-4">
+      <ol className="relative space-y-4">
         {STEPS.map((item, idx) => {
           const isLast = idx === STEPS.length - 1;
           return (
-            <div key={item.step} className="relative flex items-start gap-3.5">
+            <li key={item.step} className="relative flex items-start gap-3.5">
               {!isLast && (
-                <span
-                  aria-hidden="true"
-                  className="absolute left-4 top-8 bottom-[-16px] w-px bg-teal-200"
-                />
+                <span aria-hidden="true" className="absolute left-4 top-8 bottom-[-16px] w-px bg-teal-200" />
               )}
               <span className="relative z-10 w-8 h-8 rounded-full bg-teal-50 border border-teal-200 text-[#0d9488] text-xs font-extrabold flex items-center justify-center shrink-0">
                 {item.step}
@@ -51,11 +48,10 @@ export default function ServiceProcessTimeline() {
                 <p className="text-sm font-bold text-slate-900 leading-snug">{item.title}</p>
                 <p className="text-xs sm:text-[13px] text-slate-500 mt-0.5">{item.desc}</p>
               </div>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ol>
     </div>
   );
 }
-

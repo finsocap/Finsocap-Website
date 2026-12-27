@@ -1,13 +1,13 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { HelmetProvider } from "react-helmet-async";
-import App from "./App.tsx";
+import { hydrateRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+import App, { preload } from "./App";
 import "./index.css";
-
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <HelmetProvider>
-      <App />
-    </HelmetProvider>
-  </StrictMode>
-);
+const list = JSON.parse(document.getElementById("catalogue")!.textContent!);
+preload(location.pathname, list).then(() => {
+  hydrateRoot(
+    document.getElementById("root")!,
+    <BrowserRouter>
+      <App services={list} />
+    </BrowserRouter>,
+  );
+});

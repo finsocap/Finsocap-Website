@@ -8,7 +8,7 @@ export default function PrivacyPolicyPage() {
           </span>
           <h1 className="text-3xl sm:text-4xl font-black text-slate-900">Privacy Policy</h1>
           <p className="text-xs text-slate-500">
-            Effective Date: January 1, 2026 | FinSoCap Enterprise (India)
+            Effective Date: January 1, 2026 | Finsocap Enterprise (India)
           </p>
         </div>
 
@@ -16,10 +16,10 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-black text-slate-900">1. Introduction &amp; Scope</h2>
             <p>
-              FinSoCap Enterprise (&ldquo;FinSoCap&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or
+              Finsocap Enterprise (&ldquo;Finsocap&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or
               &ldquo;us&rdquo;) respects the privacy of our B2B2C Franchise Partners, their
               walk-in clients, and visitors to <strong>finsocap.com</strong> and the{" "}
-              <strong>FinSoCap Partner Android App</strong>. This Privacy Policy explains how we
+              <strong>Finsocap Partner Android App</strong>. This Privacy Policy explains how we
               collect, use, store, process, and protect personal and business information in
               accordance with the Information Technology Act, 2000 and the Digital Personal Data
               Protection (DPDP) Act, 2023 of India.
@@ -43,7 +43,7 @@ export default function PrivacyPolicyPage() {
               </li>
               <li>
                 <strong>Transaction &amp; Settlement Records:</strong> Order IDs, net wholesale
-                settlement amounts, UPI QR payment references, and invoice metadata. (FinSoCap does
+                settlement amounts, UPI QR payment references, and invoice metadata. (Finsocap does
                 not store raw UPI PINs or card CVV numbers.)
               </li>
               <li>
@@ -62,7 +62,11 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-black text-slate-900">3. How We Use Your Information</h2>
             <ul className="list-disc pl-5 space-y-1.5">
-              <li>To verify Partner identity and activate your FinSoCap Franchise account.</li>
+              <li>To respond to website enquiries using the contact details and service selection you provide.</li>
+              <li>With your permission, we use Google Analytics cookies to measure page visits and
+                enquiry events. Change this choice in the website footer. We store your preference
+                in this browser. Enquiry messages and contact fields are excluded from these events.</li>
+              <li>To verify Partner identity and activate your Finsocap Franchise account.</li>
               <li>
                 To prepare, verify, and submit government registrations, GST/ITR filings, FSSAI
                 licences, and corporate compliance applications on behalf of your clients.
@@ -106,7 +110,7 @@ export default function PrivacyPolicyPage() {
               5. Data Security &amp; Retention
             </h2>
             <p>
-              All documents uploaded via the FinSoCap Partner App are transmitted over encrypted
+              All documents uploaded via the Finsocap Partner App are transmitted over encrypted
               HTTPS/TLS channels and stored in access-controlled cloud storage. We retain records
               only for as long as necessary to fulfill compliance services, resolve disputes, and
               meet statutory record-keeping requirements under Indian tax and corporate laws.
@@ -130,7 +134,7 @@ export default function PrivacyPolicyPage() {
             <p>
               For any privacy concerns or grievances, please contact our Grievance Officer at:
               <br />
-              <strong>FinSoCap Enterprise</strong>
+              <strong>Finsocap Enterprise</strong>
               <br />
               717/F-2, Anmol Apartments, Radha Krishna Marg, Ghaziabad, UP 201005
               <br />

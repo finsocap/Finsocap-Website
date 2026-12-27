@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -25,11 +25,10 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { fetchPublicServices, PublicService } from "../services/api";
+import { useServices } from "../services/api";
 import { useAppModal } from "../context/AppModalContext";
 import AppShowcaseSection from "../components/AppShowcaseSection";
 import { trackEvent } from "../utils/analytics";
-import { getServicePath } from "../utils/seo";
 
 const PARTNER_PERSONAS = [
   {
@@ -53,7 +52,7 @@ const PARTNER_PERSONAS = [
     title: "3. Cyber Cafe & Retail Shop Owners",
     subtitle: "Monetize daily footfall with high-ticket filings",
     description:
-      "Upgrade from low-margin printouts and form fills to high-value business registrations, PAN/TAN, Udyam, and Shop Act licenses. Collect fees upfront and earn ₹500–₹3,000+ per application.",
+      "Upgrade from low-margin printouts and form fills to high-value business registrations, PAN/TAN, Udyam, and Shop Act licenses. Check the margin for each service before you quote a customer.",
     highlight: "High per-order margin",
   },
   {
@@ -77,7 +76,7 @@ const PARTNER_PERSONAS = [
     title: "6. Chartered Accountants & Legal Associates",
     subtitle: "Outsource routine filings & focus on advisory",
     description:
-      "Use Finsocap as your reliable white-label execution partner for routine registrations, FSSAI renewals, and GST amendments—saving bandwidth for high-value audit and litigation work.",
+      "Use Finsocap as your reliable white-label execution partner for routine registrations, FSSAI renewals, and GST returns—saving bandwidth for high-value audit and litigation work.",
     highlight: "Dedicated backend desk",
   },
 ];
@@ -86,9 +85,9 @@ const WORKFLOW_STEPS = [
   {
     step: "01",
     icon: Smartphone,
-    title: "Download Android App & Complete Instant Partner KYC",
+    title: "Download Android App & Complete Partner KYC",
     description:
-      "Install the Finsocap Partner App from Google Play, verify your mobile number, and submit your basic PAN/Aadhaar KYC in under 5 minutes to activate your partner dashboard.",
+      "Install the Finsocap Partner App, verify your mobile number, and submit your basic PAN/Aadhaar KYC to activate your partner dashboard.",
   },
   {
     step: "02",
@@ -140,9 +139,9 @@ const PARTNER_ADVANTAGES = [
   },
   {
     icon: Lock,
-    title: "Direct Encrypted Document Upload & Certificate Download",
+    title: "Document Upload & Certificate Download",
     description:
-      "Upload PAN, Aadhaar, bank statements, and incorporation proofs through encrypted app channels and download verified PDFs & acknowledgements in one click.",
+      "Upload PAN, Aadhaar, bank statements, and incorporation proofs through the app and download verified PDFs & acknowledgements in one click.",
   },
   {
     icon: BadgeCheck,
@@ -178,7 +177,7 @@ const TRANSPARENCY_METRICS = [
 const HOME_FAQS = [
   {
     q: "How do I register as a Finsocap partner?",
-    a: "Partner onboarding happens exclusively through the Finsocap Partner Android App. Simply click 'Download Partner App', install it from Google Play, sign up with your mobile number, and complete your basic KYC (PAN & Aadhaar) to start offering services immediately.",
+    a: "Use the partner registration link to enter your business details and submit your KYC documents. You can also access partner services from the Android app.",
   },
   {
     q: "How does partner commission & settlement work?",
@@ -190,24 +189,24 @@ const HOME_FAQS = [
   },
   {
     q: "How do I submit client documents?",
-    a: "You can capture or upload client documents (PDFs or clear photos) directly inside the Finsocap Partner App under the respective order. All uploads are encrypted and routed straight to the assigned compliance specialist.",
+    a: "You can capture or upload client documents (PDFs or clear photos) directly inside the Finsocap Partner App under the respective order. Confirm the correct request and document type before uploading.",
   },
   {
     q: "How fast are certificates delivered?",
-    a: "Turnaround times depend on the specific government department (e.g., Udyam MSME in 1–2 days, GST Registration in 3–7 working days, Private Limited Incorporation in 7–14 working days). You can view estimated timelines for every service before applying and track live milestones in the app.",
+    a: "Check the estimate on the service page and confirm timing with the team. Actual delivery depends on documentation and processing by the relevant authority.",
   },
   {
-    q: "Is partner registration done on the website or Android app?",
-    a: "All partner registrations, KYC verifications, client order submissions, and certificate downloads are managed securely inside the Finsocap Partner Android App. The website serves as an information and service discovery portal.",
+    q: "Can I request a service without becoming a partner?",
+    a: "Yes. Choose a service, check what to prepare and send the enquiry form on that page. The selected service is filled in for you.",
   },
 ];
 
 export default function HomePage() {
   const { openDownloadModal } = useAppModal();
-  const [services, setServices] = useState<PublicService[]>([]);
-  const [loadingServices, setLoadingServices] = useState(true);
+  const services = useServices();
+
   const [activeCategory, setActiveCategory] = useState("All");
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+
   const [calcClients, setCalcClients] = useState(25);
   const [calcAvgFee, setCalcAvgFee] = useState(2500);
   const [calcMarginPct, setCalcMarginPct] = useState(35);
@@ -219,19 +218,6 @@ export default function HomePage() {
 
   const [leadInput, setLeadInput] = useState("");
 
-  useEffect(() => {
-    let mounted = true;
-    fetchPublicServices().then((data) => {
-      if (mounted) {
-        setServices(data);
-        setLoadingServices(false);
-      }
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
   const categories = useMemo(() => {
     const unique = Array.from(new Set(services.map((s) => s.category).filter(Boolean)));
     return ["All", ...unique.slice(0, 5)];
@@ -239,16 +225,22 @@ export default function HomePage() {
 
   const featuredServices = useMemo(() => {
     const filtered =
-      activeCategory === "All"
-        ? services
-        : services.filter((s) => s.category === activeCategory);
-    return filtered.slice(0, 6);
+      activeCategory === "All" ? services : services.filter((s) => s.category === activeCategory);
+    if (activeCategory !== "All") return filtered.slice(0, 6);
+    const featured = ["78", "112", "141", "161", "120", "150"];
+    return [
+      ...filtered.filter((s) => featured.includes(s.id)),
+      ...filtered.filter((s) => !featured.includes(s.id)),
+    ].slice(0, 6);
   }, [services, activeCategory]);
 
   return (
     <div className="bg-white text-[#0f172a]">
       {/* 1. DARK-THEME 100% FULL-SCREEN HERO + SCATTERED FLOATING CARDS + BLUE-TEAL DOME */}
-      <section className="relative overflow-hidden bg-[#070B1A] text-white pt-10 pb-12 lg:h-[calc(100dvh-64px)] lg:max-h-[calc(100dvh-64px)] lg:flex lg:flex-col lg:items-center lg:justify-center lg:py-0">
+      <section
+        id="intro"
+        className="relative overflow-hidden bg-[#070B1A] text-white pt-10 pb-12 lg:h-[calc(100dvh-64px)] lg:max-h-[calc(100dvh-64px)] lg:flex lg:flex-col lg:items-center lg:justify-center lg:py-0"
+      >
         {/* Soft Top Radial Glow */}
         <div
           className="absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full pointer-events-none blur-3xl opacity-25"
@@ -263,8 +255,7 @@ export default function HomePage() {
           transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
           className="absolute left-1/2 bottom-0 translate-y-1/2 -translate-x-1/2 w-[92%] max-w-3xl h-64 rounded-t-full pointer-events-none blur-2xl"
           style={{
-            background:
-              "radial-gradient(ellipse at center top, #4F46E5 0%, #14B8A6 50%, transparent 75%)",
+            background: "radial-gradient(ellipse at center top, #4F46E5 0%, #14B8A6 50%, transparent 75%)",
           }}
         />
 
@@ -332,7 +323,9 @@ export default function HomePage() {
           className="hidden lg:block absolute bottom-[10%] left-[9%] rotate-1 z-20 w-[235px] bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl p-3.5 space-y-2"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-200">100+ Live Services</span>
+            <span className="text-[10px] font-bold text-slate-200">
+              {services.length || "Explore"} Live Services
+            </span>
             <span className="text-[10px] font-bold text-[#14B8A6]">Backend Executed</span>
           </div>
           <div className="h-10 flex items-end justify-between gap-1.5">
@@ -356,27 +349,34 @@ export default function HomePage() {
               Pocket Commission Upfront • Zero Payout Wait
             </span>
             <span className="px-3 py-1.5 rounded-full bg-[#10B981]/15 border border-[#10B981]/30 text-xs font-extrabold text-[#10B981]">
-              +100 Services
+              {services.length || "Explore"} Services
             </span>
           </div>
 
           <h1 className="text-[clamp(2rem,3.4vw,3.35rem)] font-extrabold tracking-[-0.03em] leading-[1.08] text-white">
-            Take Full Control of Your Compliance Business —{" "}
+            Financial, Tax &amp; Legal Services in India{" "}
             <span className="bg-gradient-to-r from-white via-[#818CF8] to-[#14B8A6] bg-clip-text text-transparent">
-              Collect Direct, Keep Profit &amp; Grow Like a Pro
+              for Customers and Partners
             </span>
           </h1>
 
           <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl mx-auto leading-relaxed">
-            Partner collects 100% fee from walk-in clients, pockets profit upfront immediately, and
-            pays only the net wholesale fee to Finsocap via UPI QR—with zero payout waiting.
+            Explore{" "}
+            <Link to="/services" className="underline">
+              GST, income tax and business registration services
+            </Link>
+            . Request help directly or{" "}
+            <a className="underline" href="https://partners.finsocap.com/register">
+              become a partner
+            </a>{" "}
+            and keep your margin upfront.
           </p>
 
           {/* Dark-Glass Lead Bar */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              openDownloadModal(leadInput.trim() || undefined);
+              openDownloadModal(undefined, leadInput.trim());
             }}
             className="w-full max-w-lg flex items-center bg-white/5 border border-white/15 backdrop-blur-md rounded-full p-1.5 shadow-2xl overflow-hidden"
           >
@@ -384,6 +384,7 @@ export default function HomePage() {
               type="text"
               value={leadInput}
               onChange={(e) => setLeadInput(e.target.value)}
+              aria-label="Mobile number or email for a callback"
               placeholder="Enter mobile or email..."
               className="flex-1 min-w-0 bg-transparent px-3 sm:px-4 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none"
             />
@@ -433,9 +434,7 @@ export default function HomePage() {
               Upfront Partner Model
             </span>
             <p className="text-base font-bold text-white leading-tight">100% Upfront</p>
-            <span className="text-[10px] font-extrabold text-[#10B981] block">
-              Zero Payout Wait ↑
-            </span>
+            <span className="text-[10px] font-extrabold text-[#10B981] block">Zero Payout Wait ↑</span>
             <svg viewBox="0 0 120 24" className="w-full h-6 overflow-visible">
               <motion.path
                 d="M 0 20 Q 25 16, 45 12 T 85 8 T 120 2"
@@ -450,14 +449,16 @@ export default function HomePage() {
             </svg>
           </motion.div>
 
-          {/* Bottom-Center: 100+ Live Services */}
+          {/* Bottom-Center: {services.length || "Explore"} Live Services */}
           <motion.div
             animate={{ y: [-3, 3, -3] }}
             transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
             className="col-span-2 w-[78%] mx-auto bg-white/5 backdrop-blur-xl rounded-xl border border-white/10 p-2.5 space-y-1.5"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-slate-200">100+ Live Services</span>
+              <span className="text-[10px] font-bold text-slate-200">
+                {services.length || "Explore"} Live Services
+              </span>
               <span className="text-[10px] font-bold text-[#14B8A6]">Backend Executed</span>
             </div>
             <div className="h-8 flex items-end justify-between gap-1.5">
@@ -479,13 +480,13 @@ export default function HomePage() {
       <AppShowcaseSection />
 
       {/* 3. COMPANY MISSION / WHY PARTNERS CHOOSE FINSOCAP (01, 02, 03 BENTO) */}
-      <section className="py-16 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="about-finsocap" className="py-16 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
           <span className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
             Our Partner Promise
           </span>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
-            Why Partners Choose FinSoCap
+            Why Partners Choose Finsocap
           </h2>
         </div>
         <div className="grid lg:grid-cols-3 gap-6">
@@ -519,7 +520,7 @@ export default function HomePage() {
       </section>
 
       {/* 2. WHO CAN BECOME A FINSOCAP PARTNER (6-CARD PERSONA GRID - DARK THEME) */}
-      <section className="py-16 lg:py-24 bg-[#070B1A] text-white">
+      <section id="partner-programme" className="py-16 lg:py-24 bg-[#070B1A] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
             <span className="text-xs font-extrabold uppercase tracking-widest text-[#14B8A6]">
@@ -529,8 +530,8 @@ export default function HomePage() {
               Who Can Become a Finsocap Partner?
             </h2>
             <p className="text-[#94A3B8] text-sm sm:text-base">
-              Whether you run a neighborhood service center or advise businesses independently,
-              Finsocap gives you an instant, zero-overhead revenue stream.
+              Whether you run a neighborhood service center or advise businesses independently, Finsocap gives
+              you another way to serve your existing customers.
             </p>
           </div>
 
@@ -563,18 +564,16 @@ export default function HomePage() {
       </section>
 
       {/* 3. HOW FINSOCAP WORKS (4-STEP WORKFLOW) */}
-      <section className="py-16 lg:py-20 bg-white border-y border-slate-200/80">
+      <section id="how-it-works" className="py-16 lg:py-20 bg-white border-y border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
             <span className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
               Simple 4-Step Process
             </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
-              How Finsocap Works
-            </h2>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">How Finsocap Works</h2>
             <p className="text-slate-600 text-sm sm:text-base">
-              From app download to delivering government-verified certificates—everything is
-              streamlined for speed and transparency.
+              From app download to delivering government-verified certificates—everything is streamlined for
+              speed and transparency.
             </p>
           </div>
 
@@ -592,9 +591,7 @@ export default function HomePage() {
                     </div>
                     <span className="text-2xl font-black text-slate-300">{item.step}</span>
                   </div>
-                  <h3 className="text-base font-black text-slate-900 mb-2 leading-snug">
-                    {item.title}
-                  </h3>
+                  <h3 className="text-base font-black text-slate-900 mb-2 leading-snug">{item.title}</h3>
                   <p className="text-sm text-slate-600 leading-relaxed">{item.description}</p>
                 </div>
               );
@@ -604,7 +601,7 @@ export default function HomePage() {
       </section>
 
       {/* 4. LIVE FEATURED SERVICES SECTION (DARK THEME) */}
-      <section className="py-16 lg:py-24 bg-[#070B1A] text-white">
+      <section id="services" className="py-16 lg:py-24 bg-[#070B1A] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div className="space-y-2">
@@ -615,8 +612,8 @@ export default function HomePage() {
                 Featured Financial &amp; Compliance Services
               </h2>
               <p className="text-[#94A3B8] text-sm sm:text-base max-w-2xl">
-                Explore live services powered by our backend catalog. Tap "Apply Now" on any service
-                to open it in the Finsocap Partner App.
+                Choose a service to see its scope, documents and starting price. Send an enquiry without
+                signing in.
               </p>
             </div>
             <Link
@@ -628,6 +625,16 @@ export default function HomePage() {
             </Link>
           </div>
 
+          <nav
+            aria-label="Browse categories"
+            className="flex flex-wrap gap-x-4 gap-y-2 mb-5 text-sm text-teal-200"
+          >
+            {Array.from(new Map(services.map((s) => [s.categoryPath, s.category]))).map(([path, label]) => (
+              <Link className="underline" key={path} to={path}>
+                {label}
+              </Link>
+            ))}
+          </nav>
           {/* Category Tabs */}
           {categories.length > 1 && (
             <div className="flex flex-wrap gap-2 mb-8">
@@ -648,16 +655,7 @@ export default function HomePage() {
             </div>
           )}
 
-          {loadingServices ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <div
-                  key={n}
-                  className="h-56 rounded-2xl bg-white/5 border border-white/10 p-6 animate-pulse"
-                />
-              ))}
-            </div>
-          ) : featuredServices.length > 0 ? (
+          {featuredServices.length > 0 ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {featuredServices.map((service) => (
                 <div
@@ -671,7 +669,7 @@ export default function HomePage() {
                       </span>
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#94A3B8]">
                         <Clock className="w-3.5 h-3.5" />
-                        {service.processingTime || "3 - 7 Days"}
+                        {service.processingTime || "Ask about timing"}
                       </span>
                     </div>
                     <h3 className="text-lg font-black text-white mb-2">{service.name}</h3>
@@ -683,9 +681,9 @@ export default function HomePage() {
 
                   <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
                     <div className="text-xs text-[#94A3B8] font-medium">
-                      {(service.startingClientPrice || service.price || 0) > 0 ? (
+                      {(service.startingClientPrice || 0) > 0 ? (
                         <span className="text-sm font-black text-white">
-                          ₹{(service.startingClientPrice || service.price || 0).toLocaleString("en-IN")}
+                          ₹{(service.startingClientPrice || 0).toLocaleString("en-IN")}
                         </span>
                       ) : service.requiredDocuments && service.requiredDocuments.length > 0 ? (
                         `${service.requiredDocuments.length} Docs Required`
@@ -694,7 +692,7 @@ export default function HomePage() {
                       )}
                     </div>
                     <Link
-                      to={getServicePath(service.category, service.name)}
+                      to={service.path}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#070B1A] text-xs font-extrabold transition-colors"
                     >
                       Apply Now
@@ -707,8 +705,8 @@ export default function HomePage() {
           ) : (
             <div className="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-10 text-center">
               <p className="text-[#94A3B8] text-sm mb-4">
-                Explore our complete catalog of 100+ services inside the Finsocap Partner App or on
-                our Services page.
+                Explore our complete catalog of 100+ services inside the Finsocap Partner App or on our
+                Services page.
               </p>
               <button
                 type="button"
@@ -724,7 +722,7 @@ export default function HomePage() {
       </section>
 
       {/* 5. THE FINSOCAP PARTNER ADVANTAGE (6 FEATURE CARDS) */}
-      <section className="py-16 lg:py-20 bg-white border-y border-slate-200/80">
+      <section id="partner-benefits" className="py-16 lg:py-20 bg-white border-y border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
             <span className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
@@ -734,8 +732,7 @@ export default function HomePage() {
               The Finsocap Partner Advantage
             </h2>
             <p className="text-slate-600 text-sm sm:text-base">
-              Built to maximize your earnings, protect your client trust, and eliminate operational
-              headaches.
+              Built to maximize your earnings, protect your client trust, and eliminate operational headaches.
             </p>
           </div>
 
@@ -760,7 +757,7 @@ export default function HomePage() {
       </section>
 
       {/* 6. PARTNER SUCCESS & TRANSPARENCY METRICS BAND */}
-      <section className="py-12 bg-[#0f172a] text-white">
+      <section id="partner-tools" className="py-12 bg-[#0f172a] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
             {TRANSPARENCY_METRICS.map((metric) => (
@@ -785,8 +782,8 @@ export default function HomePage() {
               Partner Commission &amp; Monthly Income Calculator
             </h2>
             <p className="text-sm text-slate-600">
-              Slide to adjust your monthly client volume, average fee, and partner margin to see
-              your upfront earning potential.
+              This illustration does not guarantee earnings. Slide to adjust your monthly client volume,
+              average fee, and partner margin to see your upfront earning potential.
             </p>
           </div>
 
@@ -799,6 +796,7 @@ export default function HomePage() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Clients per month"
                   min={5}
                   max={150}
                   step={5}
@@ -815,6 +813,7 @@ export default function HomePage() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Average client fee"
                   min={1000}
                   max={15000}
                   step={500}
@@ -831,6 +830,7 @@ export default function HomePage() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Margin percentage"
                   min={20}
                   max={60}
                   step={5}
@@ -844,15 +844,11 @@ export default function HomePage() {
             <div className="lg:col-span-5 rounded-2xl bg-gradient-to-br from-[#0f172a] to-[#1e3a8a] text-white p-6 space-y-4">
               <div className="flex justify-between text-xs text-slate-300">
                 <span>Total Client Billing</span>
-                <span className="font-bold text-white">
-                  ₹{totalBilling.toLocaleString("en-IN")}
-                </span>
+                <span className="font-bold text-white">₹{totalBilling.toLocaleString("en-IN")}</span>
               </div>
               <div className="flex justify-between text-xs text-slate-300">
                 <span>Net Fee Settled to Finsocap</span>
-                <span className="font-bold text-white">
-                  ₹{netSettlement.toLocaleString("en-IN")}
-                </span>
+                <span className="font-bold text-white">₹{netSettlement.toLocaleString("en-IN")}</span>
               </div>
               <div className="pt-3 border-t border-white/15">
                 <p className="text-xs font-bold uppercase tracking-wider text-blue-200">
@@ -882,83 +878,54 @@ export default function HomePage() {
       </section>
 
       {/* PARTNER SUCCESS STORIES (6 VERIFIED INDIAN PARTNER CARDS) */}
-      <section className="py-16 lg:py-20 bg-white border-y border-slate-200/80">
+      <section id="partner-stories" className="py-16 lg:py-20 bg-white border-y border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
             <span className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
-              Partner Success Stories
+              Partner examples
             </span>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
-              Trusted by Partners Across India
+              How Partners Use Finsocap
             </h2>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               {
-                name: "Rajesh Sharma",
-                city: "Delhi NCR",
                 role: "Tax Consultant",
-                earning: "₹48,000/mo",
-                quote:
-                  "Finsocap's backend CA desk lets me accept Private Limited and Trademark orders without hiring any extra staff.",
+                quote: "Offer company registration and trademark enquiries alongside tax return filing.",
               },
               {
-                name: "Amitabh Verma",
-                city: "Patna, Bihar",
                 role: "CSC & Jan Seva Kendra",
-                earning: "₹36,000/mo",
-                quote:
-                  "Keeping my commission upfront changed everything. My local shopkeepers trust me for GST and FSSAI renewals.",
+                quote: "Help local shopkeepers compare GST filing options and FSSAI renewals.",
               },
               {
-                name: "Neha Tiwari",
-                city: "Lucknow, UP",
                 role: "Freelance Advisor",
-                earning: "₹32,000/mo",
-                quote:
-                  "The live milestone tracker in the Android app keeps my clients updated at every step from KYC to certificate.",
+                quote: "Use application milestones to update clients as their requests progress.",
               },
               {
-                name: "Vikram Rathore",
-                city: "Jaipur, Rajasthan",
                 role: "Retail & Cyber Cafe",
-                earning: "₹42,000/mo",
-                quote:
-                  "I started with zero setup cost. Today, Udyam, ITR, and Shop Act filings are my highest-margin services.",
+                quote: "Help visitors prepare for income tax filing and shop registration.",
               },
               {
-                name: "Sneha Kulkarni",
-                city: "Pune, Maharashtra",
                 role: "Insurance & MF Advisor",
-                earning: "₹55,000/mo",
-                quote:
-                  "Cross-selling annual ITR and GST compliance to my existing SME clients added a steady recurring income.",
+                quote: "Discuss annual returns and GST compliance with existing business clients.",
               },
               {
-                name: "Harshil Patel",
-                city: "Ahmedabad, Gujarat",
                 role: "Accounting Associate",
-                earning: "₹62,000/mo",
-                quote:
-                  "Encrypted document upload and fast certificate delivery make Finsocap our go-to execution partner.",
+                quote: "Match recurring bookkeeping needs to monthly or yearly packages.",
               },
             ].map((story) => (
               <div
-                key={story.name}
+                key={story.role}
                 className="bg-[#f8fafc] rounded-2xl p-6 border border-slate-200/80 flex flex-col justify-between space-y-4"
               >
-                <p className="text-sm text-slate-700 leading-relaxed">"{story.quote}"</p>
+                <p className="text-sm text-slate-700 leading-relaxed">{story.quote}</p>
                 <div className="pt-4 border-t border-slate-200/80 flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-black text-slate-900">{story.name}</p>
-                    <p className="text-xs text-slate-500">
-                      {story.role} • {story.city}
-                    </p>
+                    <p className="text-sm font-black text-slate-900">{story.role}</p>
+                    <p className="text-xs text-slate-500">Illustrative use case</p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                    {story.earning}
-                  </span>
                 </div>
               </div>
             ))}
@@ -967,7 +934,10 @@ export default function HomePage() {
       </section>
 
       {/* 7. HOME PAGE PARTNER FAQS (6 ACCORDION ITEMS) */}
-      <section className="py-16 lg:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section
+        id="frequently-asked-questions"
+        className="py-16 lg:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8"
+      >
         <div className="text-center mb-10 space-y-2">
           <span className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
             Got Questions?
@@ -978,56 +948,49 @@ export default function HomePage() {
         </div>
 
         <div className="space-y-3">
-          {HOME_FAQS.map((faq, idx) => {
-            const isOpen = openFaqIdx === idx;
-            return (
-              <div
-                key={faq.q}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden"
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!isOpen) {
-                      trackEvent("faq_expand", {
-                        faq_question: faq.q,
-                        page_path: "/",
-                      });
-                    }
-                    setOpenFaqIdx(isOpen ? null : idx);
-                  }}
-                  className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
-                >
-                  <span className="text-sm sm:text-base font-bold text-slate-900">{faq.q}</span>
-                  <ChevronDown
-                    className={`w-5 h-5 text-slate-500 shrink-0 transition-transform ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-                    {faq.a}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          {HOME_FAQS.map((faq, idx) => (
+            <details
+              key={faq.q}
+              open={idx === 0}
+              className="bg-white rounded-2xl border border-slate-200"
+              onToggle={(e) => {
+                if (e.currentTarget.open) trackEvent("faq_expand");
+              }}
+            >
+              <summary className="px-6 py-4 text-sm sm:text-base font-bold text-slate-900 cursor-pointer">
+                {faq.q}
+              </summary>
+              <p className="px-6 pb-5 text-sm text-slate-600 leading-relaxed">{faq.a}</p>
+            </details>
+          ))}
         </div>
       </section>
 
       {/* 8. FINAL CONVERSION BANNER */}
-      <section className="pb-16 lg:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="download" className="pb-16 lg:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <button
           type="button"
           onClick={() => openDownloadModal()}
           className="w-full rounded-3xl overflow-hidden shadow-xl border border-slate-200/60 hover:shadow-2xl transition-shadow cursor-pointer group block"
         >
-          <img
-            src="/images/partner-app-banner.jpg"
-            alt="Offer 100+ financial, tax & legal services with FinSoCap — Download Partner App"
-            className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
-          />
+          <picture>
+            <source
+              type="image/avif"
+              srcSet="/images/optimized/partner-app-480.avif 480w, /images/optimized/partner-app-840.avif 840w, /images/optimized/partner-app-1300.avif 1300w"
+              sizes="(max-width: 1200px) 95vw, 1200px"
+            />
+            <img
+              src="/images/partner-app-banner.jpg"
+              alt="Download the Finsocap Partner App for Android"
+              width="1300"
+              height="350"
+              loading="lazy"
+              decoding="async"
+              srcSet="/images/optimized/partner-app-480.webp 480w, /images/optimized/partner-app-840.webp 840w, /images/optimized/partner-app-1300.webp 1300w"
+              sizes="(max-width: 1200px) 95vw, 1200px"
+              className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+            />
+          </picture>
         </button>
       </section>
     </div>

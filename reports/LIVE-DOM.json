@@ -1,0 +1,56 @@
+[
+  [
+    "https://www.finsocap.com/",
+    200,
+    true,
+    "Finsocap | Financial, Tax & Legal Services for Partners",
+    [
+      "Take Full Control of Your Compliance Business — Collect Direct, Keep Profit & Grow Like a Pro"
+    ]
+  ],
+  [
+    "https://www.finsocap.com/services",
+    200,
+    true,
+    "100+ Tax, GST, Licence & Incorporation Services — FinSoCap",
+    [
+      "100+ Financial, Tax & Compliance Services"
+    ]
+  ],
+  [
+    "https://www.finsocap.com/services/goods-and-service-tax/gst-registration-sole-proprietorship",
+    200,
+    true,
+    "GST Registration Sole Proprietorship | Goods And Service Tax | Finsocap",
+    [
+      "GST Registration Sole Proprietorship"
+    ]
+  ],
+  [
+    "https://www.finsocap.com/insurance/life",
+    200,
+    true,
+    "Page Not Found — FinSoCap",
+    [
+      "We couldn't find that page"
+    ]
+  ],
+  [
+    "https://partners.finsocap.com/login",
+    200,
+    true,
+    "FinSoCap Partner Portal — Compliance, Tax & Business Services",
+    [
+      "FinSoCap Partner Portal"
+    ]
+  ],
+  [
+    "https://partners.finsocap.com/register",
+    200,
+    true,
+    "FinSoCap Partner Portal — Compliance, Tax & Business Services",
+    [
+      "Partner Enrollment"
+    ]
+  ]
+]

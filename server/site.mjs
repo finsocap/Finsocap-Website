@@ -1,0 +1,91 @@
+import { preview } from "./social.mjs";
+
+export function catalogueCache(fetcher, clock = Date.now) {
+  let snapshot,
+    pending,
+    until = 0;
+  return async function load() {
+    if (snapshot && clock() < until) return snapshot;
+    pending ??= fetcher()
+      .then((next) => {
+        snapshot = next;
+        until = clock() + 60000;
+        return next;
+      })
+      .finally(() => {
+        pending = null;
+      });
+    return pending;
+  };
+}
+export async function getCatalogue(app) {
+  const base = (process.env.VITE_API_BASE_URL || "https://finsocap.cloud/api").replace(/\/+$/, "");
+  const res = await fetch(base + "/public/services", {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(9000),
+  });
+  if (!res.ok) throw Error("Public catalogue unavailable");
+  return app.normalize(await res.json());
+}
+export async function respond(req, res, app, load, template, route) {
+  const end = (status, type, body, cache = false) => {
+    res.statusCode = status;
+    res.setHeader("Content-Type", type);
+    res.setHeader("Cache-Control", cache ? "public, max-age=0, must-revalidate" : "no-store");
+    if (cache) res.setHeader("Vercel-CDN-Cache-Control", "public, s-maxage=60");
+    if (status >= 400 && status !== 503) res.setHeader("X-Robots-Tag", "noindex");
+    res.end(req.method === "HEAD" ? undefined : body);
+  };
+  const text = "text/plain; charset=utf-8",
+    html = "text/html; charset=utf-8";
+  if (!["GET", "HEAD"].includes(req.method)) return end(405, text, "Method not allowed");
+  const url = new URL(req.url, "http://localhost");
+  let path;
+  try {
+    path = decodeURIComponent(route ?? url.pathname);
+  } catch {
+    return end(400, text, "Invalid URL");
+  }
+  const key =
+    path
+      .toLowerCase()
+      .replace(/\/{2,}/g, "/")
+      .replace(/\/+$/, "")
+      .replace(/\/index\.html$/, "") || "/";
+  const redirect = (target) => {
+    res.setHeader("Location", target.startsWith("https://") ? target : app.origin + target);
+    return end(301, text, "Moved permanently");
+  };
+  if (app.withheldImages.includes(key)) return end(410, text, "Gone");
+  if (app.gone.includes(key) && !key.startsWith("/services/"))
+    return end(410, html, await app.render(app.missing(path), [], template));
+  const staticPage = app.inventory([]).get(key);
+  let list;
+  try {
+    list = await load();
+  } catch {
+    if (!staticPage || key === "/services") {
+      res.setHeader("Retry-After", "60");
+      return end(503, text, "Service information is temporarily unavailable. Please retry shortly.");
+    }
+    list = [];
+  }
+  const all = app.inventory(list);
+  const p = all.get(key);
+  const share =
+    key.startsWith("/share/") && key.endsWith(".png")
+      ? all.get(key === "/share/home.png" ? "/" : key.slice(6, -4))
+      : null;
+  const xml = key.startsWith("/sitemap") ? app.sitemaps(all).get(key) : undefined;
+  if (!p && !xml && !share) {
+    const replacement = app.moved(key, list);
+    if (replacement) return redirect(replacement);
+    return end(app.gone.includes(key) ? 410 : 404, html, await app.render(app.missing(path), [], template));
+  }
+  if (path !== key || req.headers.host === "finsocap.com" || req.headers["x-forwarded-proto"] === "http")
+    return redirect(key);
+  if (xml) return end(200, "application/xml; charset=utf-8", xml, true);
+  if (share) return end(200, "image/png", preview(share.title, app.escapeHtml), true);
+  if (!p.indexable) res.setHeader("X-Robots-Tag", "noindex, follow");
+  return end(200, html, await app.render(p, list, template), list.length > 0);
+}

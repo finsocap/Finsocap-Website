@@ -1,58 +1,32 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  CheckCircle2,
-  Clock,
-  FileText,
-  Lock,
-  ShieldCheck,
-  Smartphone,
-  User,
-} from "lucide-react";
-import { fetchPublicServices, PublicService } from "../services/api";
-import { buildServiceSeo, slugify } from "../utils/seo";
-import { useAppModal } from "../context/AppModalContext";
-import { trackEvent, trackPageView } from "../utils/analytics";
+import { useState, useRef } from "react";
+import { Link } from "react-router-dom";
+import { useServices } from "../services/api";
+import type { Page } from "../seo/pages";
+import { articles } from "../content/articles";
+import { trackEvent, attribution } from "../utils/analytics";
+import { ArrowRight, CheckCircle2, Clock, FileText, Lock, ShieldCheck, User } from "lucide-react";
 import RequiredDocumentsCard from "../components/service-detail/RequiredDocumentsCard";
 import ServiceProcessTimeline from "../components/service-detail/ServiceProcessTimeline";
 import RelatedServicesSection from "../components/service-detail/RelatedServicesSection";
-import ServiceSeo from "../components/seo/ServiceSeo";
 
-const HOW_IT_WORKS_STEPS = [
-  {
-    step: "01",
-    title: "Submit Your Request",
-    desc: "Share your basic details and service requirements.",
-  },
-  {
-    step: "02",
-    title: "Connect With Our Expert",
-    desc: "Our team contacts you and confirms the requirements.",
-  },
-  {
-    step: "03",
-    title: "Share Documents & Confirm Fees",
-    desc: "Complete the required documentation and confirm charges.",
-  },
-  {
-    step: "04",
-    title: "Get Your Service Completed",
-    desc: "Our experts process your request and share the result.",
-  },
-];
-
-export default function ServiceDetailPage() {
-  const { categorySlug, serviceSlug } = useParams<{
-    categorySlug: string;
-    serviceSlug: string;
-  }>();
-  const { openDownloadModal } = useAppModal();
-  const [services, setServices] = useState<PublicService[]>([]);
-  const [loading, setLoading] = useState(true);
-
+export default function ServiceDetailPage({ page }: { page: Page }) {
+  const service = page.service!;
+  const services = useServices();
+  const words = service.name
+    .toLowerCase()
+    .split(/\W+/)
+    .filter((w) => w.length > 2);
+  const score = (s: typeof service) =>
+    service.related.includes(s.id) ? 100 : words.filter((w) => s.name.toLowerCase().includes(w)).length;
+  const relatedServices = services
+    .filter((s) => s.id !== service.id && (s.category === service.category || service.related.includes(s.id)))
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, 3);
+  const started = useRef(false);
+  const [state, setState] = useState("");
+  const [website, setWebsite] = useState("");
+  const event = (name: string) =>
+    trackEvent(name, { service_id: service.id, service_category: service.category });
   // Direct Client Form State
   const [fullName, setFullName] = useState("");
   const [mobile, setMobile] = useState("");
@@ -64,67 +38,9 @@ export default function ServiceDetailPage() {
   const [error, setError] = useState("");
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
-  useEffect(() => {
-    let mounted = true;
-    fetchPublicServices().then((data) => {
-      if (mounted) {
-        setServices(data);
-        setLoading(false);
-      }
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const service = useMemo(() => {
-    return services.find(
-      (s) =>
-        slugify(s.name) === serviceSlug &&
-        (!categorySlug || slugify(s.category || "general") === categorySlug)
-    );
-  }, [services, categorySlug, serviceSlug]);
-
-  const relatedServices = useMemo(() => {
-    if (!service) return [];
-    return services
-      .filter((s) => s.category === service.category && s.id !== service.id)
-      .slice(0, 3);
-  }, [services, service]);
-
-  useEffect(() => {
-    if (!service) return;
-    const seo = buildServiceSeo(service);
-    document.title = seo.title;
-
-    const descEl = document.querySelector('meta[name="description"]');
-    if (descEl) descEl.setAttribute("content", seo.description);
-
-    const robotsEl = document.querySelector('meta[name="robots"]');
-    if (robotsEl) robotsEl.setAttribute("content", "index, follow");
-
-    const canonicalEl = document.querySelector('link[rel="canonical"]');
-    if (canonicalEl) canonicalEl.setAttribute("href", seo.canonical);
-
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute("content", seo.title);
-
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) ogDesc.setAttribute("content", seo.description);
-
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    if (ogUrl) ogUrl.setAttribute("content", seo.canonical);
-
-    trackPageView(seo.path, seo.title);
-    trackEvent("service_request_form_view", {
-      service_id: String(service.id),
-      service_category: service.category,
-    });
-  }, [service]);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!service) return;
+    if (sending || submittedRef || website) return;
     setError("");
 
     const cleanMobile = mobile.replace(/\D/g, "");
@@ -149,8 +65,9 @@ export default function ServiceDetailPage() {
       return;
     }
 
+    event("enquiry_form_submit");
     setSending(true);
-    const refId = `FSC-${Date.now().toString().slice(-6)}`;
+    const refId = `FSC-${crypto.randomUUID().slice(0, 12)}`;
 
     try {
       const res = await fetch("/api/contact", {
@@ -160,7 +77,13 @@ export default function ServiceDetailPage() {
           name: fullName.trim(),
           phone: `+91 ${cleanMobile}`,
           email: email.trim(),
-          companyName: city.trim(),
+          city: city.trim(),
+          state: state.trim(),
+          consent,
+          website,
+          serviceId: service.id,
+          landing: service.path,
+          ...attribution(),
           message: message.trim(),
           serviceName: `${service.name} (Ref: ${refId})`,
           source: "WEBSITE_DIRECT_CLIENT",
@@ -172,6 +95,7 @@ export default function ServiceDetailPage() {
       }
 
       setSubmittedRef(refId);
+      event("enquiry_form_success");
       trackEvent("service_request_submit", {
         service_id: String(service.id),
         service_category: service.category,
@@ -191,42 +115,18 @@ export default function ServiceDetailPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-20">
-        <div className="h-80 rounded-3xl bg-white border border-slate-200 animate-pulse" />
-      </div>
-    );
-  }
-
-  if (!service) {
-    return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
-        <h1 className="text-2xl font-black text-slate-900">Service Not Found</h1>
-        <p className="text-sm text-slate-600">
-          This service may have been updated or moved. Browse all live services below.
-        </p>
-        <Link
-          to="/services"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Services
-        </Link>
-      </div>
-    );
-  }
-
   return (
     <div className="bg-[#f8fafc] text-[#0f172a] min-h-screen">
-      <ServiceSeo service={service} />
       {/* 2-Column Hero */}
       <section className="bg-gradient-to-br from-[#070B1A] via-[#172554] to-[#1e3a8a] text-white py-12 lg:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Column (55% -> 7 cols) */}
-            <div className="lg:col-span-7 space-y-5">
-              <nav className="flex flex-wrap items-center gap-2 text-xs text-blue-200" aria-label="Breadcrumb">
+            <div className="min-w-0 break-words lg:col-span-7 space-y-5">
+              <nav
+                className="flex flex-wrap items-center gap-2 text-xs text-blue-200"
+                aria-label="Breadcrumb"
+              >
                 <Link to="/" className="hover:text-white">
                   Home
                 </Link>
@@ -235,6 +135,7 @@ export default function ServiceDetailPage() {
                   Services
                 </Link>
                 <span>/</span>
+                <Link to={service.categoryPath}>{service.category}</Link> /{" "}
                 <span className="text-white font-semibold">{service.name}</span>
               </nav>
 
@@ -249,30 +150,60 @@ export default function ServiceDetailPage() {
 
               <p className="text-sm sm:text-base text-slate-200 max-w-2xl leading-relaxed">
                 {service.description ||
-                  `Request ${service.name} directly with FinSoCap. Our compliance experts verify your requirements and handle end-to-end execution.`}
+                  `Request ${service.name} directly with Finsocap. Our compliance experts verify your requirements and handle end-to-end execution.`}
               </p>
 
+              {service.references.some((link) => link.includes("udyamregistration.gov.in")) && (
+                <p className="text-teal-100">
+                  Udyam registration is free on the{" "}
+                  <a className="underline" href="https://www.udyamregistration.gov.in/Important.aspx">
+                    official government portal
+                  </a>
+                  . Only use official channels for registration. Any Finsocap price shown is a private service
+                  listing.
+                </p>
+              )}
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm font-bold text-teal-200">
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-[#14B8A6]" />
-                  <span>Estimated Turnaround: {service.processingTime || "3 - 7 Days"}</span>
+                  <span>Estimated Turnaround: {service.processingTime || "Confirm with the team"}</span>
                 </div>
-                {(service.startingClientPrice || service.price || 0) > 0 && (
+                {(service.startingClientPrice || 0) > 0 && (
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-white">
                     <span className="text-teal-300 font-semibold">Starting at</span>
-                    <span>₹{(service.startingClientPrice || service.price || 0).toLocaleString("en-IN")}</span>
+                    <span>₹{(service.startingClientPrice || 0).toLocaleString("en-IN")}</span>
                   </div>
                 )}
               </div>
 
+              <div className="flex flex-wrap items-center gap-4 text-sm font-bold">
+                <a
+                  href="#request"
+                  onClick={() => event("request_service_click")}
+                  className="bg-emerald-400 text-slate-950 px-4 py-3 rounded-xl"
+                >
+                  Request This Service
+                </a>
+                <a href="https://partners.finsocap.com/register" className="underline">
+                  Become a Partner
+                </a>
+                <Link to="/contact" className="underline">
+                  Talk to Our Team
+                </Link>
+                {service.hi && <Link to={"/hi" + service.path}>हिन्दी</Link>}
+              </div>
+              <p className="text-xs leading-relaxed text-slate-200">
+                Confirm the total price and any government charges separately before payment. Timing is an
+                estimate. Finsocap is a private service provider and cannot guarantee approval.
+              </p>
               <div className="grid sm:grid-cols-3 gap-3 pt-4 border-t border-white/10">
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3">
-                  <p className="text-xs font-extrabold text-white">100% Digital</p>
-                  <p className="text-[11px] text-slate-300 mt-0.5">No physical office visit needed</p>
+                  <p className="text-xs font-extrabold text-white">Online enquiry</p>
+                  <p className="text-[11px] text-slate-300 mt-0.5">Send a request from home</p>
                 </div>
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3">
-                  <p className="text-xs font-extrabold text-[#14B8A6]">CA / CS Desk</p>
-                  <p className="text-[11px] text-slate-300 mt-0.5">Verified specialist execution</p>
+                  <p className="text-xs font-extrabold text-[#14B8A6]">Service checklist</p>
+                  <p className="text-[11px] text-slate-300 mt-0.5">Confirm what to prepare</p>
                 </div>
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3">
                   <p className="text-xs font-extrabold text-white">Direct Support</p>
@@ -282,19 +213,17 @@ export default function ServiceDetailPage() {
             </div>
 
             {/* Right Column (45% -> 5 cols): Direct Client Service Request Form */}
-            <div className="lg:col-span-5">
+            <div id="request" className="min-w-0 lg:col-span-5 scroll-mt-20">
               <div className="bg-white text-slate-900 rounded-[20px] p-6 sm:p-7 shadow-2xl border border-slate-200/80">
                 {submittedRef ? (
                   <div className="py-6 text-center space-y-4">
                     <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto">
                       <CheckCircle2 className="w-8 h-8 text-[#10B981]" />
                     </div>
-                    <h2 className="text-xl font-black text-slate-900">
-                      Request Submitted Successfully!
-                    </h2>
+                    <h2 className="text-xl font-black text-slate-900">Request Submitted Successfully!</h2>
                     <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                      Thank you for choosing FinSoCap. Our team will contact you shortly regarding
-                      your service request.
+                      Thank you for choosing Finsocap. Our team will contact you shortly regarding your
+                      service request.
                     </p>
                     <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-left text-xs space-y-1.5">
                       <div className="flex justify-between">
@@ -328,35 +257,56 @@ export default function ServiceDetailPage() {
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-4">
+                  <form
+                    method="post"
+                    onFocus={() => {
+                      if (!started.current) {
+                        started.current = true;
+                        event("enquiry_form_start");
+                      }
+                    }}
+                    onSubmit={handleSubmit}
+                    className="space-y-4"
+                  >
                     <div className="flex items-start gap-2.5">
                       <div className="w-8 h-8 rounded-lg bg-teal-50 text-[#0d9488] flex items-center justify-center shrink-0 mt-0.5">
                         <User className="w-4 h-4" />
                       </div>
                       <div>
                         <h2 className="text-lg font-black text-slate-900 leading-tight">
-                          Request as a Client
+                          Request This Service
                         </h2>
                         <p className="text-xs text-slate-500">No partner account needed.</p>
                       </div>
                     </div>
 
-                    {/* Read-only Selected Service */}
+                    <input
+                      type="text"
+                      name="website"
+                      hidden
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      autoComplete="off"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                    />
+                    <noscript>
+                      Enable JavaScript to submit or call <a href="tel:+919873207632">+91 98732 07632</a>.
+                    </noscript>
                     <div className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-blue-50/90 border border-blue-200/80">
                       <div className="flex items-center gap-2 min-w-0">
                         <FileText className="w-4 h-4 text-blue-600 shrink-0" />
-                        <span className="text-xs font-bold text-slate-900 truncate">
-                          {service.name}
-                        </span>
+                        <span className="text-xs font-bold text-slate-900 break-words">{service.name}</span>
                       </div>
                       <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label htmlFor="field-fullName" className="block text-xs font-bold text-slate-700 mb-1">
                         Full Name *
                       </label>
                       <input
+                        id="field-fullName"
                         type="text"
                         required
                         value={fullName}
@@ -367,7 +317,7 @@ export default function ServiceDetailPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label htmlFor="field-mobile" className="block text-xs font-bold text-slate-700 mb-1">
                         Mobile Number *
                       </label>
                       <div className="flex items-center h-11 rounded-[10px] border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-[#0d9488]">
@@ -375,6 +325,7 @@ export default function ServiceDetailPage() {
                           +91
                         </span>
                         <input
+                          id="field-mobile"
                           type="tel"
                           required
                           maxLength={10}
@@ -386,12 +337,13 @@ export default function ServiceDetailPage() {
                       </div>
                     </div>
 
-                    <div className="grid sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                        <label htmlFor="field-email" className="block text-xs font-bold text-slate-700 mb-1">
                           Email Address *
                         </label>
                         <input
+                          id="field-email"
                           type="email"
                           required
                           value={email}
@@ -401,10 +353,11 @@ export default function ServiceDetailPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                        <label htmlFor="field-city" className="block text-xs font-bold text-slate-700 mb-1">
                           City *
                         </label>
                         <input
+                          id="field-city"
                           type="text"
                           required
                           value={city}
@@ -416,10 +369,23 @@ export default function ServiceDetailPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label htmlFor="field-state" className="block text-xs font-bold text-slate-700 mb-1">
+                        State (optional)
+                      </label>
+                      <input
+                        id="field-state"
+                        type="text"
+                        className="w-full h-11 px-3 border border-slate-200 rounded-xl"
+                        value={state}
+                        onChange={(e) => setState(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="field-message" className="block text-xs font-bold text-slate-700 mb-1">
                         Additional Requirements (Optional)
                       </label>
                       <textarea
+                        id="field-message"
                         rows={2}
                         maxLength={500}
                         value={message}
@@ -445,7 +411,10 @@ export default function ServiceDetailPage() {
                     </label>
 
                     {error && (
-                      <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                      <p
+                        role="alert"
+                        className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"
+                      >
                         {error}
                       </p>
                     )}
@@ -473,12 +442,97 @@ export default function ServiceDetailPage() {
 
       {/* Below-Hero Section: Required Documents + How It Works + Related Services */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-        <div className="grid md:grid-cols-2 gap-6 items-start">
+        {service.image && (
+          <img
+            loading="lazy"
+            src={service.image}
+            alt={service.alt}
+            width="1200"
+            height="630"
+            className="max-w-xl w-full h-auto"
+          />
+        )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start" id="documents">
           <RequiredDocumentsCard requiredDocuments={service.requiredDocuments} />
           <ServiceProcessTimeline />
         </div>
 
-        <RelatedServicesSection category={service.category} services={relatedServices} />
+        <article className="p-6 bg-white rounded-2xl border border-slate-200 space-y-4 text-sm text-slate-700 leading-relaxed">
+          {service.eligibility && (
+            <>
+              <h2 className="text-lg font-bold">Who can apply?</h2>
+              <p>{service.eligibility}</p>
+            </>
+          )}
+          {service.steps.length > 0 && (
+            <>
+              <h2 className="text-lg font-bold">Application steps</h2>
+              <ol className="list-decimal pl-5">
+                {service.steps.map((t, i) => (
+                  <li key={i}>{t}</li>
+                ))}
+              </ol>
+            </>
+          )}
+          {service.benefits.length > 0 && (
+            <>
+              <h2 className="text-lg font-bold">Benefits</h2>
+              <ul>
+                {service.benefits.map((t, i) => (
+                  <li key={i}>{t}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <h2 className="text-lg font-bold">Questions about {service.name}</h2>
+          {service.faq.map(({ question, answer }, i) => (
+            <div key={i}>
+              <h3 className="font-bold">{question}</h3>
+              <p>{answer}</p>
+            </div>
+          ))}
+          <h3 className="font-bold">What should I confirm before paying?</h3>
+          <p>
+            Ask for a written breakdown of{" "}
+            {service.startingClientPrice
+              ? "the ₹" + service.startingClientPrice.toLocaleString("en-IN") + " starting price"
+              : "your quote"}
+            , any extra charges and the work included. Confirm when processing starts and what could delay it.
+          </p>
+          <h3 className="font-bold">How can I ask about my case?</h3>
+          <p>
+            Use the{" "}
+            <a className="underline" href="#request">
+              enquiry form
+            </a>{" "}
+            or call{" "}
+            <a className="underline" href="tel:+919873207632">
+              +91 98732 07632
+            </a>
+            . Give a brief description without including account numbers or identity documents.
+          </p>
+          {service.references.map((r) => (
+            <a className="block underline text-blue-700" href={r} key={r}>
+              Official guidance from {new URL(r).hostname}
+            </a>
+          ))}
+          {articles
+            .filter((a) => a.serviceIds.includes(service.id))
+            .map((a) => (
+              <Link key={a.slug} className="block underline" to={"/resources/" + a.slug}>
+                {a.title}
+              </Link>
+            ))}
+          {service.reviewed && <p>Last reviewed {service.reviewed}</p>}
+          <Link className="block underline" to={service.categoryPath}>
+            Explore {service.category}
+          </Link>
+        </article>
+        <RelatedServicesSection
+          category={service.category}
+          categoryPath={service.categoryPath}
+          services={relatedServices}
+        />
       </section>
     </div>
   );

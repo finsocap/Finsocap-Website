@@ -33,10 +33,10 @@ const OPERATING_PILLARS = [
     icon: Cloud,
     title: "Technology Bridge (Finsocap Partner App & Cloud)",
     description:
-      "Our mobile-first platform connects your desk to our backend specialists with digital KYC, encrypted document vaults, live milestone tracking, and transparent net settlement.",
+      "Our mobile-first platform connects your desk to our backend specialists with digital KYC, document storage, live milestone tracking, and transparent net settlement.",
     points: [
       "5-minute digital partner onboarding",
-      "Encrypted document upload & certificate storage",
+      "Document upload & certificate storage",
       "Real-time step-by-step order status updates",
     ],
   },
@@ -63,9 +63,9 @@ const CORE_VALUES = [
   },
   {
     icon: Lock,
-    title: "Bank-Grade Document Security",
+    title: "Document Privacy",
     description:
-      "Sensitive client documents like PAN, Aadhaar, and financial statements are transmitted and stored using encrypted channels.",
+      "Keep identity and financial records out of public enquiries. Check the privacy policy and confirm how to submit documents for a specific service.",
   },
   {
     icon: Target,
@@ -114,18 +114,21 @@ export default function AboutPage() {
   return (
     <div className="bg-[#f8fafc] text-[#0f172a]">
       {/* 1. ABOUT HERO BANNER */}
-      <section className="bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#1e3a8a] text-white py-16 lg:py-24">
+      <section
+        id="about-finsocap"
+        className="bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#1e3a8a] text-white py-16 lg:py-24"
+      >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
           <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-bold tracking-wider uppercase text-blue-200">
-            About FinSoCap
+            About Finsocap
           </span>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
-            Democratizing Corporate, Tax & Compliance Services Across Every Town and City in India
+            About Finsocap and Our Partner Network in India
           </h1>
           <p className="text-base sm:text-lg text-slate-200 max-w-3xl mx-auto leading-relaxed">
-            FinSoCap is a B2B2C financial and business services platform empowering local
-            entrepreneurs, consultants, and retail centers to deliver enterprise-grade compliance
-            without hiring specialized staff.
+            Finsocap is a B2B2C financial and business services platform empowering local entrepreneurs,
+            consultants, and retail centers to deliver enterprise-grade compliance without hiring specialized
+            staff.
           </p>
         </div>
       </section>
@@ -141,22 +144,21 @@ export default function AboutPage() {
               Bridging India's Compliance Gap Through Local Trust & Backend Expertise
             </h2>
             <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
-              Millions of Indian MSMEs, kirana stores, freelancers, and emerging startups struggle
-              every year with complex GST filings, income tax returns, FSSAI licensing, and company
-              incorporations. In Tier-2, Tier-3, and semi-urban markets, business owners often lack
-              access to reliable, affordable, and transparent compliance professionals.
+              Indian MSMEs, kirana stores, freelancers, and emerging startups struggle every year with complex
+              GST filings, income tax returns, FSSAI licensing, and company incorporations. In Tier-2, Tier-3,
+              and semi-urban markets, business owners often lack access to reliable, affordable, and
+              transparent compliance professionals.
             </p>
             <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
-              At the same time, thousands of CSC operators, cyber cafes, tax consultants, and
-              insurance advisors already have the local trust and daily footfall—but lack the
-              technical backend to execute corporate and legal filings. FinSoCap bridges this exact
-              gap: our partners bring the clients, and our expert CA, CS, and legal team executes
-              everything end-to-end.
+              At the same time, CSC operators, cyber cafes, tax consultants, and insurance advisors already
+              have the local trust and daily footfall—but lack the technical backend to execute corporate and
+              legal filings. Finsocap bridges this exact gap: our partners bring the clients, and our expert
+              CA, CS, and legal team executes everything end-to-end.
             </p>
           </div>
 
           <div className="lg:col-span-6 bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm space-y-4">
-            <h3 className="text-lg font-black text-slate-900">What FinSoCap Enables</h3>
+            <h3 className="text-lg font-black text-slate-900">What Finsocap Enables</h3>
             <div className="space-y-3">
               {[
                 "Local partners offer 100+ services from day one with zero technical training.",
@@ -185,8 +187,8 @@ export default function AboutPage() {
               Our B2B2C Operating Model
             </h2>
             <p className="text-slate-600 text-sm sm:text-base">
-              Three tightly integrated pillars that combine local human trust with centralized
-              specialist execution.
+              Three tightly integrated pillars that combine local human trust with centralized specialist
+              execution.
             </p>
           </div>
 
@@ -266,7 +268,7 @@ export default function AboutPage() {
               Service Ecosystem Overview
             </h2>
             <p className="text-slate-600 text-sm sm:text-base">
-              Four core compliance domains accessible from a single FinSoCap Partner App.
+              Four core compliance domains accessible from a single Finsocap Partner App.
             </p>
           </div>
 
@@ -297,11 +299,24 @@ export default function AboutPage() {
           onClick={() => openDownloadModal()}
           className="w-full rounded-3xl overflow-hidden shadow-xl border border-slate-200/60 hover:shadow-2xl transition-shadow cursor-pointer group block"
         >
-          <img
-            src="/images/partner-app-banner.jpg"
-            alt="Offer 100+ financial, tax & legal services with FinSoCap — Download Partner App"
-            className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
-          />
+          <picture>
+            <source
+              type="image/avif"
+              srcSet="/images/optimized/partner-app-480.avif 480w, /images/optimized/partner-app-840.avif 840w, /images/optimized/partner-app-1300.avif 1300w"
+              sizes="(max-width: 1200px) 95vw, 1200px"
+            />
+            <img
+              src="/images/partner-app-banner.jpg"
+              alt="Download the Finsocap Partner App for Android"
+              width="1300"
+              height="350"
+              loading="lazy"
+              decoding="async"
+              srcSet="/images/optimized/partner-app-480.webp 480w, /images/optimized/partner-app-840.webp 840w, /images/optimized/partner-app-1300.webp 1300w"
+              sizes="(max-width: 1200px) 95vw, 1200px"
+              className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+            />
+          </picture>
         </button>
       </section>
     </div>

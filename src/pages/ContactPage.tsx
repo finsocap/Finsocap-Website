@@ -49,17 +49,19 @@ export default function ContactPage() {
   return (
     <div className="bg-[#f8fafc] text-[#0f172a] min-h-screen">
       {/* Header */}
-      <section className="bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#1e3a8a] text-white py-14 lg:py-20">
+      <section
+        id="contact"
+        className="bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#1e3a8a] text-white py-14 lg:py-20"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
           <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-blue-200">
-            Contact FinSoCap
+            Contact Finsocap
           </span>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">
-            Partner Support &amp; Business Inquiries
+            Contact Finsocap for Service and Partner Support
           </h1>
           <p className="text-sm sm:text-base text-slate-200 max-w-2xl">
-            Have questions about becoming a FinSoCap Partner, bulk compliance execution, or our
-            Android Partner App? Reach out to our team.
+            Ask about a service, request a callback or talk to us about becoming a partner.
           </p>
         </div>
       </section>
@@ -74,8 +76,15 @@ export default function ContactPage() {
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-slate-900">Registered Office</p>
-                  <p>717/F-2, Anmol Apartments, Radha Krishna Marg, Ghaziabad, UP 201005</p>
+                  <p className="font-bold text-slate-900">Office in Ghaziabad</p>
+                  <address className="not-italic">
+                    <a
+                      className="underline"
+                      href="https://www.google.com/maps/search/?api=1&amp;query=717%2FF-2%20Anmol%20Apartments%20Radha%20Krishna%20Marg%20Ghaziabad%20201005"
+                    >
+                      717/F-2, Anmol Apartments, Radha Krishna Marg, Ghaziabad, UP 201005
+                    </a>
+                  </address>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -102,8 +111,10 @@ export default function ContactPage() {
           <div className="rounded-3xl bg-gradient-to-br from-[#0f172a] to-[#1e3a8a] text-white p-7 space-y-4">
             <h3 className="text-lg font-black">Looking to Register as a Partner?</h3>
             <p className="text-xs sm:text-sm text-blue-100 leading-relaxed">
-              Partner onboarding, KYC verification, and service applications happen directly inside
-              the FinSoCap Partner Android App.
+              <a className="underline" href="https://partners.finsocap.com/register">
+                Register online
+              </a>{" "}
+              or use the Finsocap Partner Android App.
             </p>
             <button
               type="button"
@@ -150,10 +161,11 @@ export default function ContactPage() {
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label htmlFor="field-name" className="block text-xs font-bold text-slate-700 mb-1.5">
                     Full Name *
                   </label>
                   <input
+                    id="field-name"
                     type="text"
                     required
                     value={name}
@@ -163,10 +175,11 @@ export default function ContactPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label htmlFor="field-phone" className="block text-xs font-bold text-slate-700 mb-1.5">
                     Mobile Number *
                   </label>
                   <input
+                    id="field-phone"
                     type="tel"
                     required
                     value={phone}
@@ -178,10 +191,11 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label htmlFor="field-email" className="block text-xs font-bold text-slate-700 mb-1.5">
                   Email Address
                 </label>
                 <input
+                  id="field-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -191,10 +205,11 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label htmlFor="field-message" className="block text-xs font-bold text-slate-700 mb-1.5">
                   How Can We Help?
                 </label>
                 <textarea
+                  id="field-message"
                   rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
@@ -204,7 +219,10 @@ export default function ContactPage() {
               </div>
 
               {error && (
-                <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+                <p
+                  role="alert"
+                  className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"
+                >
                   {error}
                 </p>
               )}
@@ -229,11 +247,24 @@ export default function ContactPage() {
           onClick={() => openDownloadModal()}
           className="w-full rounded-3xl overflow-hidden shadow-xl border border-slate-200/60 hover:shadow-2xl transition-shadow cursor-pointer group block"
         >
-          <img
-            src="/images/partner-app-banner.jpg"
-            alt="Offer 100+ financial, tax & legal services with FinSoCap — Download Partner App"
-            className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
-          />
+          <picture>
+            <source
+              type="image/avif"
+              srcSet="/images/optimized/partner-app-480.avif 480w, /images/optimized/partner-app-840.avif 840w, /images/optimized/partner-app-1300.avif 1300w"
+              sizes="(max-width: 1200px) 95vw, 1200px"
+            />
+            <img
+              src="/images/partner-app-banner.jpg"
+              alt="Download the Finsocap Partner App for Android"
+              width="1300"
+              height="350"
+              loading="lazy"
+              decoding="async"
+              srcSet="/images/optimized/partner-app-480.webp 480w, /images/optimized/partner-app-840.webp 840w, /images/optimized/partner-app-1300.webp 1300w"
+              sizes="(max-width: 1200px) 95vw, 1200px"
+              className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+            />
+          </picture>
         </button>
       </section>
     </div>

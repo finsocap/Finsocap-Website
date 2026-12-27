@@ -1,130 +1,84 @@
-import { useEffect } from "react";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
-import { trackPageView } from "./utils/analytics";
+import { useEffect, useMemo, Suspense, lazy, type ComponentType } from "react";
+import { useLocation } from "react-router-dom";
 import { AppModalProvider } from "./context/AppModalContext";
+import { Catalogue, type PublicService } from "./services/api";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import DownloadAppModal from "./components/DownloadAppModal";
 import BottomAppDock from "./components/BottomAppDock";
-import HomePage from "./pages/HomePage";
-import AboutPage from "./pages/AboutPage";
-import ServicesPage from "./pages/ServicesPage";
-import ServiceDetailPage from "./pages/ServiceDetailPage";
-import ContactPage from "./pages/ContactPage";
-import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
-import TermsConditionsPage from "./pages/TermsConditionsPage";
-import DeleteAccountPage from "./pages/DeleteAccountPage";
-import NotFoundPage from "./pages/NotFoundPage";
+import DownloadAppModal from "./components/DownloadAppModal";
+import { inventory, missing, head, type Page } from "./seo/pages";
+import { trackPageView, trackEvent, listenForConversions } from "./utils/analytics";
 
-const ROUTE_META: Record<string, { title: string; description: string }> = {
-  "/": {
-    title: "Finsocap | Financial, Tax & Legal Services for Partners",
-    description:
-      "Offer 100+ financial, tax and legal services with Finsocap. Grow your business with expert support for GST, ITR, registrations and compliance.",
-  },
-  "/about": {
-    title: "About Us — FinSoCap B2B2C Partner Ecosystem",
-    description:
-      "Learn how FinSoCap empowers local entrepreneurs, CSC operators, and tax consultants across India with end-to-end CA, CS & legal backend execution.",
-  },
-  "/services": {
-    title: "100+ Tax, GST, Licence & Incorporation Services — FinSoCap",
-    description:
-      "Browse FinSoCap's live catalog of GST, ITR, FSSAI, MSME, Trademark, and Company Incorporation services for partners.",
-  },
-  "/contact": {
-    title: "Contact Us — FinSoCap Partner Support",
-    description:
-      "Get in touch with FinSoCap Enterprise for partner onboarding, support, or business inquiries at support@finsocap.com or +91 98732 07632.",
-  },
-  "/privacy-policy": {
-    title: "Privacy Policy — FinSoCap Enterprise",
-    description:
-      "Read FinSoCap's Privacy Policy covering Partner KYC, client compliance documents, data security, and DPDP Act compliance.",
-  },
-  "/terms": {
-    title: "Terms & Conditions — FinSoCap Enterprise",
-    description:
-      "Review FinSoCap's Partner Terms & Conditions, upfront margin model, and service facilitation guidelines.",
-  },
-  "/terms-and-conditions": {
-    title: "Terms & Conditions — FinSoCap Enterprise",
-    description:
-      "Review FinSoCap's Partner Terms & Conditions, upfront margin model, and service facilitation guidelines.",
-  },
-  "/delete-account": {
-    title: "Delete Account — FinSoCap Partner App",
-    description:
-      "Request deletion of your FinSoCap Partner account and personal data.",
-  },
-};
-
-function ScrollToTopAndSeo() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    const meta = ROUTE_META[pathname];
-    const isKnown = Boolean(meta);
-    const title = meta?.title || "Page Not Found — FinSoCap";
-    const description =
-      meta?.description || "The requested page could not be found on FinSoCap.";
-
-    document.title = title;
-
-    const descEl = document.querySelector('meta[name="description"]');
-    if (descEl) descEl.setAttribute("content", description);
-
-    const robotsEl = document.querySelector('meta[name="robots"]');
-    if (robotsEl) robotsEl.setAttribute("content", isKnown ? "index, follow" : "noindex, nofollow");
-
-    const canonicalEl = document.querySelector('link[rel="canonical"]');
-    if (canonicalEl && isKnown) {
-      canonicalEl.setAttribute("href", `https://www.finsocap.com${pathname}`);
-    }
-
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute("content", title);
-
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) ogDesc.setAttribute("content", description);
-
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    if (ogUrl && isKnown) ogUrl.setAttribute("content", `https://www.finsocap.com${pathname}`);
-
-    if (isKnown) {
-      trackPageView(pathname, title);
-    }
-  }, [pathname]);
-  return null;
+type View = ComponentType<{ page: Page }>;
+const modules = import.meta.glob<{ default: View }>("./pages/*.tsx");
+const views = new Map<string, View>();
+export async function preload(path: string, services: PublicService[]) {
+  const component = inventory(services).get(path)?.component || "NotFoundPage";
+  const loaded = await modules["./pages/" + component + ".tsx"]();
+  views.set(component, loaded.default);
 }
 
-export default function App() {
+export default function App({ services }: { services: PublicService[] }) {
+  const { pathname, hash } = useLocation();
+  const pages = useMemo(() => inventory(services), [services]);
+  const page = pages.get(pathname) || missing(pathname);
+  if (!views.has(page.component))
+    views.set(page.component, lazy(modules["./pages/" + page.component + ".tsx"]));
+  const View = views.get(page.component)!;
+  useEffect(() => {
+    // On a long-lived tab, resolve the next page against a fresh server snapshot.
+    const opened = Date.now();
+    const refresh = (event: MouseEvent) => {
+      if (event.button !== 0 || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+      const link = (event.target as Element).closest("a");
+      if (!link || link.target || link.origin !== location.origin || link.pathname === location.pathname)
+        return;
+      if (services.length && Date.now() - opened < 120000 && pages.has(link.pathname)) return;
+      event.preventDefault();
+      location.assign(link.href);
+    };
+    document.addEventListener("click", refresh, true);
+    return () => document.removeEventListener("click", refresh, true);
+  }, [services, pages]);
+  useEffect(() => {
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target) target.scrollIntoView();
+    else if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
+  useEffect(() => {
+    document.documentElement.lang = pathname.startsWith("/hi/") ? "hi-IN" : "en-IN";
+    const template = document.createElement("template");
+    template.innerHTML = head(page, services);
+    document.head.querySelectorAll("[data-seo]").forEach((el) => el.remove());
+    document.head.append(template.content);
+    if (page.kind === "error") return;
+    trackPageView(pathname, page.title);
+    if (page.service)
+      trackEvent("service_page_view", {
+        service_id: page.service.id,
+        service_category: page.service.category,
+      });
+    if (page.category) trackEvent("service_category_view", { service_category: page.category });
+    return listenForConversions();
+  }, [pathname, services]);
   return (
-    <BrowserRouter>
+    <Catalogue.Provider value={services}>
       <AppModalProvider>
-        <ScrollToTopAndSeo />
         <div className="min-h-screen flex flex-col bg-[#f8fafc] text-[#0f172a]">
+          <a className="sr-only focus:not-sr-only" href="#main">
+            Skip to content
+          </a>
           <Navbar />
-          <main className="flex-1">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/services" element={<ServicesPage />} />
-              <Route path="/services/:categorySlug/:serviceSlug" element={<ServiceDetailPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-              <Route path="/terms" element={<TermsConditionsPage />} />
-              <Route path="/terms-and-conditions" element={<TermsConditionsPage />} />
-              <Route path="/delete-account" element={<DeleteAccountPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
+          <main className="flex-1" id="main">
+            <Suspense fallback={<p role="status">Loading…</p>}>
+              <View key={pathname} page={page} />
+            </Suspense>
           </main>
           <Footer />
           <DownloadAppModal />
           <BottomAppDock />
         </div>
       </AppModalProvider>
-    </BrowserRouter>
+    </Catalogue.Provider>
   );
 }
-

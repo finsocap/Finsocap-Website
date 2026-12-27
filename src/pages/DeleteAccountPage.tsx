@@ -6,10 +6,26 @@ export default function DeleteAccountPage() {
   const [reason, setReason] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!identifier.trim()) return;
-    setSubmitted(true);
+    if (sending) return;
+    setSending(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source: "ACCOUNT_DELETION", identifier, reason }),
+      });
+      if (!res.ok || !(await res.json()).ok) throw Error();
+      setSubmitted(true);
+    } catch {
+      setError("Request could not be sent. Contact support@finsocap.com.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -19,41 +35,32 @@ export default function DeleteAccountPage() {
           <span className="text-xs font-extrabold uppercase tracking-widest text-red-600">
             Account &amp; Data Deletion
           </span>
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-900">
-            Delete Your FinSoCap Account
-          </h1>
-          <p className="text-xs text-slate-500">
-            FinSoCap Enterprise | Support: support@finsocap.com
-          </p>
+          <h1 className="text-3xl sm:text-4xl font-black text-slate-900">Delete Your Finsocap Account</h1>
+          <p className="text-xs text-slate-500">Finsocap Enterprise | Support: support@finsocap.com</p>
         </div>
 
         <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
           <section className="space-y-2">
-            <h2 className="text-lg font-black text-slate-900">
-              1. How to Request Account Deletion
-            </h2>
+            <h2 className="text-lg font-black text-slate-900">1. How to Request Account Deletion</h2>
             <p>
-              You can delete your FinSoCap Partner account directly inside the{" "}
-              <strong>FinSoCap Partner Android App</strong> (Profile → Account Settings → Delete
-              Account) or submit a deletion request using the web form below. Requests are
-              processed within <strong>7 working days</strong> after identity verification.
+              You can delete your Finsocap Partner account directly inside the{" "}
+              <strong>Finsocap Partner Android App</strong> (Profile → Account Settings → Delete Account) or
+              submit a deletion request using the web form below. Requests are processed within{" "}
+              <strong>7 working days</strong> after identity verification.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-black text-slate-900">
-              2. Data Deleted vs. Data Retained
-            </h2>
+            <h2 className="text-lg font-black text-slate-900">2. Data Deleted vs. Data Retained</h2>
             <ul className="list-disc pl-5 space-y-1.5">
               <li>
-                <strong>Permanently Deleted:</strong> Your Partner login credentials, profile
-                details, saved preferences, and active session tokens.
+                <strong>Permanently Deleted:</strong> Your Partner login credentials, profile details, saved
+                preferences, and active session tokens.
               </li>
               <li>
-                <strong>Retained for Statutory Compliance:</strong> Completed tax/GST/MCA order
-                invoices and settlement records required under Indian law (Income Tax Act / GST
-                regulations) are retained securely for the mandatory statutory period before
-                automated purging.
+                <strong>Retained for Statutory Compliance:</strong> Completed tax/GST/MCA order invoices and
+                settlement records required under Indian law (Income Tax Act / GST regulations) are retained
+                securely for the mandatory statutory period before automated purging.
               </li>
             </ul>
           </section>
@@ -62,13 +69,11 @@ export default function DeleteAccountPage() {
             {submitted ? (
               <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-6 text-center space-y-2">
                 <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-                <h3 className="text-lg font-black text-slate-900">
-                  Deletion Request Submitted
-                </h3>
+                <h2 className="text-lg font-black text-slate-900">Deletion Request Submitted</h2>
                 <p className="text-xs text-slate-600">
-                  We have received your request for <strong>{identifier}</strong>. Our support team
-                  at <strong>support@finsocap.com</strong> will verify and complete the deletion
-                  within 7 working days.
+                  We have received your request for <strong>{identifier}</strong>. Our support team at{" "}
+                  <strong>support@finsocap.com</strong> will verify and complete the deletion within 7 working
+                  days.
                 </p>
               </div>
             ) : (
@@ -76,14 +81,13 @@ export default function DeleteAccountPage() {
                 onSubmit={handleSubmit}
                 className="rounded-2xl bg-slate-50 border border-slate-200 p-6 space-y-4"
               >
-                <h3 className="text-base font-black text-slate-900">
-                  Submit Web Deletion Request
-                </h3>
+                <h2 className="text-base font-black text-slate-900">Submit Web Deletion Request</h2>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label htmlFor="field-identifier" className="block text-xs font-bold text-slate-700 mb-1">
                     Registered Mobile Number or Email *
                   </label>
                   <input
+                    id="field-identifier"
                     type="text"
                     required
                     value={identifier}
@@ -93,10 +97,11 @@ export default function DeleteAccountPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label htmlFor="field-reason" className="block text-xs font-bold text-slate-700 mb-1">
                     Reason for Deletion (Optional)
                   </label>
                   <textarea
+                    id="field-reason"
                     rows={3}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
@@ -104,7 +109,9 @@ export default function DeleteAccountPage() {
                     className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
+                {error && <p role="alert">{error}</p>}
                 <button
+                  disabled={sending}
                   type="submit"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors cursor-pointer"
                 >
@@ -119,4 +126,3 @@ export default function DeleteAccountPage() {
     </div>
   );
 }
-

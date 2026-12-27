@@ -1,22 +1,10 @@
 {
-  "redirects": [
-    { "source": "/emi-calculator", "destination": "/services", "permanent": true },
-    { "source": "/calculators", "destination": "/services", "permanent": true },
-    { "source": "/insurance", "destination": "/services", "permanent": true },
-    { "source": "/term-life-insurance", "destination": "/services", "permanent": true },
-    { "source": "/loans", "destination": "/services", "permanent": true },
-    { "source": "/investments", "destination": "/services", "permanent": true },
-    { "source": "/mutual-funds", "destination": "/services", "permanent": true },
-    { "source": "/elss", "destination": "/services", "permanent": true },
-    { "source": "/tax-saving-mutual-funds", "destination": "/services", "permanent": true },
-    { "source": "/partner", "destination": "/about", "permanent": true },
-    { "source": "/franchise", "destination": "/about", "permanent": true },
-    { "source": "/blog", "destination": "/", "permanent": true }
-  ],
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+  "buildCommand": "npm run build",
+  "outputDirectory": "build/client",
+  "functions": { "api/render.js": { "includeFiles": "build/server/**", "maxDuration": 30 } },
+  "routes": [
+    { "src": "/api/render/?$", "status": 404 },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/api/render?route=$1" }
   ]
 }

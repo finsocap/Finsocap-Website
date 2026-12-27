@@ -13,22 +13,17 @@ import {
   Sparkles,
   LayoutGrid,
 } from "lucide-react";
-import { fetchPublicServices, PublicService } from "../services/api";
+import { useServices } from "../services/api";
 import { useAppModal } from "../context/AppModalContext";
-import { getServicePath } from "../utils/seo";
 
 export default function Navbar() {
   const { openDownloadModal } = useAppModal();
   const location = useLocation();
-  const [services, setServices] = useState<PublicService[]>([]);
+  const services = useServices();
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [megaCategory, setMegaCategory] = useState("Popular Services");
   const [megaSearch, setMegaSearch] = useState("");
-
-  useEffect(() => {
-    fetchPublicServices().then(setServices);
-  }, []);
 
   useEffect(() => {
     setMegaOpen(false);
@@ -48,7 +43,7 @@ export default function Navbar() {
         (s) =>
           s.name.toLowerCase().includes(q) ||
           s.category.toLowerCase().includes(q) ||
-          (s.description || "").toLowerCase().includes(q)
+          (s.description || "").toLowerCase().includes(q),
       );
     } else if (megaCategory !== "Popular Services" && megaCategory !== "All Services") {
       list = services.filter((s) => s.category === megaCategory);
@@ -60,7 +55,16 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2.5 shrink-0">
-          <img src="/images/Finsocap_logo.png" alt="FinSoCap" className="h-9 w-auto object-contain" />
+          <img
+            src="/images/Finsocap_logo.png"
+            fetchPriority="high"
+            width="2160"
+            height="546"
+            srcSet="/images/optimized/finsocap-180.webp 180w, /images/optimized/finsocap-360.webp 360w, /images/optimized/finsocap-540.webp 540w"
+            sizes="150px"
+            alt="Finsocap"
+            className="h-9 w-auto object-contain"
+          />
         </Link>
 
         {/* Desktop Nav */}
@@ -73,16 +77,18 @@ export default function Navbar() {
           </Link>
 
           <div
-            className="relative"
+            className="flex items-center"
             onMouseEnter={() => setMegaOpen(true)}
             onMouseLeave={() => setMegaOpen(false)}
           >
+            <Link to="/services">Services</Link>
             <button
               type="button"
+              aria-label="Toggle service menu"
+              aria-expanded={megaOpen}
               onClick={() => setMegaOpen((v) => !v)}
               className="inline-flex items-center gap-1 hover:text-blue-600 transition-colors py-2 cursor-pointer"
             >
-              <span>Services</span>
               <ChevronDown className="w-4 h-4" />
             </button>
 
@@ -143,6 +149,7 @@ export default function Navbar() {
                           type="text"
                           value={megaSearch}
                           onChange={(e) => setMegaSearch(e.target.value)}
+                          aria-label="Search services"
                           placeholder="Search GST, ITR, FSSAI, DSC..."
                           className="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
@@ -151,16 +158,16 @@ export default function Navbar() {
                         </span>
                       </div>
 
-                      <h4 className="text-sm font-black text-slate-900">
+                      <p className="text-sm font-black text-slate-900">
                         {megaSearch.trim() ? `Results for "${megaSearch}"` : megaCategory}
-                      </h4>
+                      </p>
 
                       {megaFilteredServices.length > 0 ? (
                         <div className="grid grid-cols-2 gap-2.5">
                           {megaFilteredServices.map((srv) => (
                             <Link
                               key={srv.id}
-                              to={getServicePath(srv.category, srv.name)}
+                              to={srv.path}
                               onClick={() => setMegaOpen(false)}
                               className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group"
                             >
@@ -169,12 +176,10 @@ export default function Navbar() {
                               </div>
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center justify-between gap-2">
-                                  <p className="text-xs font-bold text-slate-900 line-clamp-1">
-                                    {srv.name}
-                                  </p>
-                                  {(srv.startingClientPrice || srv.price || 0) > 0 && (
+                                  <p className="text-xs font-bold text-slate-900 line-clamp-1">{srv.name}</p>
+                                  {(srv.startingClientPrice || 0) > 0 && (
                                     <span className="text-[11px] font-extrabold text-blue-600 shrink-0">
-                                      ₹{(srv.startingClientPrice || srv.price || 0).toLocaleString("en-IN")}
+                                      ₹{(srv.startingClientPrice || 0).toLocaleString("en-IN")}
                                     </span>
                                   )}
                                 </div>
@@ -186,9 +191,7 @@ export default function Navbar() {
                           ))}
                         </div>
                       ) : (
-                        <p className="text-xs text-slate-500 py-6 text-center">
-                          No matching services found.
-                        </p>
+                        <p className="text-xs text-slate-500 py-6 text-center">No matching services found.</p>
                       )}
                     </div>
 
@@ -215,11 +218,24 @@ export default function Navbar() {
                       }}
                       className="w-full rounded-2xl overflow-hidden border border-slate-200/80 shadow-md hover:shadow-lg transition-shadow cursor-pointer group"
                     >
-                      <img
-                        src="/images/mega-menu-promo.jpg"
-                        alt="Offer 100+ financial, tax & legal services with FinSoCap"
-                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                      />
+                      <picture>
+                        <source
+                          type="image/avif"
+                          srcSet="/images/optimized/partner-network-240.avif 240w, /images/optimized/partner-network-480.avif 480w, /images/optimized/partner-network-916.avif 916w"
+                          sizes="240px"
+                        />
+                        <img
+                          src="/images/mega-menu-promo.jpg"
+                          alt="Download the Finsocap Partner App for Android"
+                          width="916"
+                          height="1717"
+                          loading="lazy"
+                          decoding="async"
+                          srcSet="/images/optimized/partner-network-240.webp 240w, /images/optimized/partner-network-480.webp 480w, /images/optimized/partner-network-916.webp 916w"
+                          sizes="240px"
+                          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                        />
+                      </picture>
                     </button>
                   </div>
                 </div>
@@ -242,7 +258,7 @@ export default function Navbar() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 hover:bg-slate-50 text-slate-800 text-sm font-semibold transition-colors"
             >
               <LogIn className="w-4 h-4 text-[#4F46E5]" />
-              <span>Partner Sign In</span>
+              <span>Partner Login</span>
             </a>
             <span className="h-4 w-px bg-slate-200" aria-hidden="true" />
             <a
@@ -251,7 +267,7 @@ export default function Navbar() {
               rel="noreferrer"
               className="inline-flex items-center px-3.5 py-2.5 hover:bg-blue-50 text-blue-600 text-sm font-semibold transition-colors"
             >
-              Sign Up
+              Become a Partner
             </a>
           </div>
           <button
@@ -302,7 +318,7 @@ export default function Navbar() {
                 className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-xs font-bold"
               >
                 <LogIn className="w-4 h-4 text-[#4F46E5]" />
-                <span>Partner Sign In</span>
+                <span>Partner Login</span>
               </a>
               <a
                 href="https://partners.finsocap.com/register"
@@ -311,7 +327,7 @@ export default function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="inline-flex items-center justify-center px-3 py-2.5 rounded-xl border border-blue-200 bg-blue-50 text-blue-700 text-xs font-bold"
               >
-                Partner Sign Up
+                Become a Partner
               </a>
             </div>
             <button

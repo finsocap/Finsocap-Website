@@ -1,25 +1,24 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronRight, FileText } from "lucide-react";
 import { PublicService } from "../../services/api";
-import { getServicePath } from "../../utils/seo";
 
 export default function RelatedServicesSection({
   category,
+  categoryPath,
   services,
 }: {
   category: string;
+  categoryPath: string;
   services: PublicService[];
 }) {
   if (!services || services.length === 0) return null;
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-          Related {category} Services
-        </h2>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-lg sm:text-xl font-bold text-slate-900">Related {category} Services</h2>
         <Link
-          to="/services"
+          to={categoryPath}
           className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 shrink-0"
         >
           <span>View all {category} services</span>
@@ -31,7 +30,7 @@ export default function RelatedServicesSection({
         {services.map((rel) => (
           <Link
             key={rel.id}
-            to={getServicePath(rel.category, rel.name)}
+            to={rel.path}
             className="min-w-[260px] sm:min-w-0 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 hover:border-blue-400 hover:shadow-md transition-all flex items-center justify-between gap-3 group"
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -39,10 +38,8 @@ export default function RelatedServicesSection({
                 <FileText className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-900 truncate">{rel.name}</p>
-                <p className="text-xs text-slate-500 truncate">
-                  {rel.processingTime || rel.category}
-                </p>
+                <p className="text-sm font-bold text-slate-900 line-clamp-3">{rel.name}</p>
+                <p className="text-xs text-slate-500 truncate">{rel.processingTime || rel.category}</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all shrink-0" />
@@ -52,4 +49,3 @@ export default function RelatedServicesSection({
     </div>
   );
 }
-
