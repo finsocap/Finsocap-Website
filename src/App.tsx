@@ -25,7 +25,15 @@ export default function App({ services }: { services: PublicService[] }) {
   const page =
     matched ||
     (pathname === "/blogs" || pathname.startsWith("/blogs/")
-      ? { ...missing(pathname), component: "BlogsPage" }
+      ? {
+          ...missing(pathname),
+          kind: "page" as const,
+          status: 200,
+          title: "Financial, Tax & Compliance Blogs | Finsocap",
+          description: "Practical guides on GST, ITR, business registrations, and partner growth across India.",
+          robots: "index,follow",
+          component: "BlogsPage",
+        }
       : { ...missing(pathname), component: "CmsPage" });
   if (!views.has(page.component))
     views.set(page.component, lazy(modules["./pages/" + page.component + ".tsx"]));

@@ -30,6 +30,12 @@ export default function BlogsPage() {
   };
 
   useEffect(() => {
+    document.title = selectedPost
+      ? `${selectedPost.title} | Finsocap`
+      : "Financial, Tax & Compliance Blogs | Finsocap";
+  }, [selectedPost]);
+
+  useEffect(() => {
     let active = true;
     async function load() {
       setLoading(true);
