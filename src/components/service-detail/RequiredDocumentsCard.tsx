@@ -101,7 +101,7 @@ export default function RequiredDocumentsCard({ requiredDocuments }: { requiredD
               return (
                 <div
                   key={`${doc}-${idx}`}
-                  className="py-3 first:pt-1 last:pb-1 flex items-center gap-3.5 rounded-lg hover:bg-slate-50/80 px-1.5 -mx-1.5 transition-colors"
+                  className="py-3 first:pt-1 last:pb-1 flex items-center gap-3.5 rounded-lg hover:bg-slate-50/80 px-1.5 transition-colors"
                 >
                   <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                     <Icon className="w-4 h-4" />

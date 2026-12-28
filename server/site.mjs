@@ -80,6 +80,40 @@ export async function respond(req, res, app, load, template, route) {
   if (!p && !xml && !share) {
     const replacement = app.moved(key, list);
     if (replacement) return redirect(replacement);
+    try {
+      const cmsBase = (process.env.VITE_CMS_BASE_URL || "https://crm.finsocap.com/cms/v1/public").replace(/\/+$/, "");
+      const cmsRes = await fetch(`${cmsBase}/page?path=${encodeURIComponent(key)}`, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(4000),
+      });
+      if (cmsRes.ok) {
+        const cms = await cmsRes.json();
+        if (cms?.redirect?.destination) {
+          res.setHeader("Location", cms.redirect.destination);
+          return end(cms.redirect.status || 301, text, "Moved permanently");
+        }
+        if (cms?.document) {
+          const h = cms.head || {};
+          const title = app.escapeHtml(h.title || cms.document.title || "Finsocap");
+          const desc = app.escapeHtml(h.description || "");
+          const canonical = app.escapeHtml(h.canonical || app.origin + key);
+          const robots = app.escapeHtml(h.robots || "index,follow");
+          const cmsPage = {
+            ...app.missing(path),
+            kind: "page",
+            title: h.title || cms.document.title || "Finsocap",
+            description: h.description || "",
+            canonical: h.canonical || app.origin + key,
+            indexable: !robots.includes("noindex"),
+          };
+          let rendered = await app.render(cmsPage, list, template);
+          rendered = rendered.replace("</head>", `<meta name="robots" content="${robots}" data-seo="cms" />\n<link rel="canonical" href="${canonical}" data-seo="cms" />\n${desc ? `<meta name="description" content="${desc}" data-seo="cms" />\n` : ""}<title>${title}</title>\n</head>`);
+          return end(200, html, rendered, true);
+        }
+      }
+    } catch {
+      // CMS unavailable or no live release yet; fall through to 404/410
+    }
     return end(app.gone.includes(key) ? 410 : 404, html, await app.render(app.missing(path), [], template));
   }
   if (path !== key || req.headers.host === "finsocap.com" || req.headers["x-forwarded-proto"] === "http")

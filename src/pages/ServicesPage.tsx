@@ -121,10 +121,10 @@ export default function ServicesPage({ page }: { page: Page }) {
           </div>
 
           {/* Bottom Row: Horizontal Scrollable Pills + Arrows */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <div
               ref={pillsRef}
-              className="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar py-1"
+              className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar py-1"
               style={{ scrollbarWidth: "none" }}
             >
               {categories.map((cat) => {
