@@ -243,6 +243,9 @@ export default function Navbar() {
             )}
           </div>
 
+          <Link to="/blogs" className="hover:text-blue-600 transition-colors">
+            Blogs
+          </Link>
           <Link to="/contact" className="hover:text-blue-600 transition-colors">
             Contact Us
           </Link>
@@ -304,7 +307,10 @@ export default function Navbar() {
             <Link to="/services" className="py-1.5 hover:text-blue-600">
               Services
             </Link>
-            <Link to="/contact" className="py-1.5 hover:text-blue-600">
+            <Link to="/blogs" onClick={() => setMobileOpen(false)} className="py-1.5 hover:text-blue-600">
+              Blogs
+            </Link>
+            <Link to="/contact" onClick={() => setMobileOpen(false)} className="py-1.5 hover:text-blue-600">
               Contact Us
             </Link>
           </div>
