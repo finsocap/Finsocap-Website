@@ -8,4 +8,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     copyPublicDir: !isSsrBuild,
     target: "es2022",
   },
+  ssr: {
+    noExternal: true,
+  },
 }));
