@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, BookOpen, Calendar, Sparkles } from "lucide-react";
 import { getCmsManifest, getCmsPage, type CmsPageResponse } from "../lib/cms";
 
@@ -13,10 +13,21 @@ interface BlogPostItem {
   html?: string;
 }
 
+const toBlogUrl = (path: string) =>
+  path.startsWith("/blogs/") ? path : `/blogs${path.startsWith("/") ? path : `/${path}`}`;
+
 export default function BlogsPage() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [posts, setPosts] = useState<BlogPostItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedPost, setSelectedPost] = useState<BlogPostItem | null>(null);
+  const selectedPost =
+    pathname.startsWith("/blogs/")
+      ? posts.find((p) => toBlogUrl(p.path) === pathname || p.path === pathname) || null
+      : null;
+  const setSelectedPost = (post: BlogPostItem | null) => {
+    navigate(post ? toBlogUrl(post.path) : "/blogs");
+  };
 
   useEffect(() => {
     let active = true;

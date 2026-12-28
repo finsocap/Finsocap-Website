@@ -24,7 +24,7 @@ export default function App({ services }: { services: PublicService[] }) {
   const matched = pages.get(pathname);
   const page =
     matched ||
-    (pathname === "/blogs"
+    (pathname === "/blogs" || pathname.startsWith("/blogs/")
       ? { ...missing(pathname), component: "BlogsPage" }
       : { ...missing(pathname), component: "CmsPage" });
   if (!views.has(page.component))
