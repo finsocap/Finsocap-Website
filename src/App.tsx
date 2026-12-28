@@ -21,7 +21,8 @@ export async function preload(path: string, services: PublicService[]) {
 export default function App({ services }: { services: PublicService[] }) {
   const { pathname, hash } = useLocation();
   const pages = useMemo(() => inventory(services), [services]);
-  const page = pages.get(pathname) || missing(pathname);
+  const matched = pages.get(pathname);
+  const page = matched || { ...missing(pathname), component: "CmsPage" };
   if (!views.has(page.component))
     views.set(page.component, lazy(modules["./pages/" + page.component + ".tsx"]));
   const View = views.get(page.component)!;
