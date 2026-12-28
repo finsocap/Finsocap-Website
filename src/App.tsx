@@ -27,11 +27,11 @@ export default function App({ services }: { services: PublicService[] }) {
     (pathname === "/blogs" || pathname.startsWith("/blogs/")
       ? {
           ...missing(pathname),
-          kind: "page" as const,
+          kind: "blogs" as const,
           status: 200,
+          indexable: true,
           title: "Financial, Tax & Compliance Blogs | Finsocap",
           description: "Practical guides on GST, ITR, business registrations, and partner growth across India.",
-          robots: "index,follow",
           component: "BlogsPage",
         }
       : { ...missing(pathname), component: "CmsPage" });
