@@ -59,42 +59,151 @@ export default function BlogsPage() {
   }, []);
 
   if (selectedPost) {
+    const sidebarLatest = posts.filter((p) => p.path !== selectedPost.path).slice(0, 3);
+    const sidebarMostRead = posts.slice(0, 5);
     return (
-      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
-        <button
-          type="button"
-          onClick={() => setSelectedPost(null)}
-          className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
-        >
-          ← Back to all blogs
-        </button>
+      <div className="bg-[#f8fafc] min-h-screen">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+          <button
+            type="button"
+            onClick={() => setSelectedPost(null)}
+            className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:text-blue-700 cursor-pointer mb-6"
+          >
+            ← Back to all blogs
+          </button>
 
-        <header className="space-y-4">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">
-            {selectedPost.category}
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">
-            {selectedPost.title}
-          </h1>
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-            {selectedPost.summary}
-          </p>
-          {selectedPost.featuredImage && (
-            <img
-              src={selectedPost.featuredImage}
-              alt={selectedPost.featuredAlt || selectedPost.title}
-              className="w-full max-h-[420px] object-cover rounded-2xl border border-slate-200"
-            />
-          )}
-        </header>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            {/* Left: Main Article (8 cols) */}
+            <article className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-10 shadow-xs space-y-6">
+              <header className="space-y-4">
+                <h1 className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">
+                  {selectedPost.title}
+                </h1>
+                <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+                  {selectedPost.summary}
+                </p>
 
-        {selectedPost.html && (
-          <div
-            className="prose prose-slate max-w-none prose-headings:font-bold prose-a:text-blue-600"
-            dangerouslySetInnerHTML={{ __html: selectedPost.html }}
-          />
-        )}
-      </article>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#172554] to-[#0d9488] text-white flex items-center justify-center font-black text-xs">
+                      F
+                    </div>
+                    <div>
+                      <p className="font-bold text-slate-900">Finsocap Editorial Desk</p>
+                      <p className="text-slate-500">Tax &amp; Compliance Specialists</p>
+                    </div>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-bold">
+                    {selectedPost.category}
+                  </span>
+                </div>
+
+                {selectedPost.featuredImage && (
+                  <figure className="space-y-2 pt-2">
+                    <img
+                      src={selectedPost.featuredImage}
+                      alt={selectedPost.featuredAlt || selectedPost.title}
+                      className="w-full max-h-[460px] object-cover rounded-2xl border border-slate-200"
+                    />
+                    {selectedPost.featuredAlt && (
+                      <figcaption className="text-xs text-slate-500">
+                        {selectedPost.featuredAlt}
+                      </figcaption>
+                    )}
+                  </figure>
+                )}
+              </header>
+
+              {selectedPost.html && (
+                <div
+                  className="prose prose-slate max-w-none prose-headings:font-bold prose-headings:text-slate-900 prose-a:text-blue-600 prose-blockquote:border-l-blue-600 prose-blockquote:bg-slate-50 prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:rounded-r-xl"
+                  dangerouslySetInnerHTML={{ __html: selectedPost.html }}
+                />
+              )}
+            </article>
+
+            {/* Right: Editorial Sidebar (4 cols) */}
+            <aside className="lg:col-span-4 space-y-6">
+              {sidebarLatest.length > 0 && (
+                <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <h3 className="text-sm font-black text-slate-900">
+                      Latest in {selectedPost.category}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPost(null)}
+                      className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+                    >
+                      More →
+                    </button>
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {sidebarLatest.map((item, idx) => (
+                      <button
+                        key={`${item.path}-sl-${idx}`}
+                        type="button"
+                        onClick={() => setSelectedPost(item)}
+                        className="w-full text-left py-3.5 first:pt-3 last:pb-1 group cursor-pointer"
+                      >
+                        <p className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                          {item.title}
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-1">{item.category}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {sidebarMostRead.length > 0 && (
+                <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+                  <h3 className="text-sm font-black text-slate-900 pb-3 border-b border-slate-100">
+                    Most read
+                  </h3>
+                  <div className="divide-y divide-slate-100">
+                    {sidebarMostRead.map((item, idx) => (
+                      <button
+                        key={`${item.path}-smr-${idx}`}
+                        type="button"
+                        onClick={() => setSelectedPost(item)}
+                        className="w-full text-left py-3.5 first:pt-3 last:pb-1 flex items-start gap-3 group cursor-pointer"
+                      >
+                        <span className="text-sm font-black text-blue-600 w-5 shrink-0">
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                            {item.title}
+                          </p>
+                          <p className="text-[11px] text-slate-500 mt-0.5">{item.category}</p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Finsocap Promo Card */}
+              <div className="bg-gradient-to-br from-[#070B1A] via-[#172554] to-[#0d9488] text-white rounded-2xl p-6 space-y-4 shadow-md">
+                <h3 className="text-xl font-black leading-snug">
+                  Need GST, ITR or Business Registration Help?
+                </h3>
+                <p className="text-xs text-slate-200 leading-relaxed">
+                  Get expert CA/CS-assisted filing and compliance support directly from Finsocap.
+                </p>
+                <Link
+                  to="/services"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-extrabold hover:bg-slate-100 transition-colors"
+                >
+                  Explore Services
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
     );
   }
 
