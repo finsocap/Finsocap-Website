@@ -4,7 +4,7 @@ export interface CmsRoute {
   path: string;
   entry?: number;
   revision?: number;
-  kind?: "page" | "blog" | "redirect";
+  kind?: "page" | "blog" | "post" | "redirect";
   locale?: string;
   title?: string;
 }

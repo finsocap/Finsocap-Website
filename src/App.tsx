@@ -22,7 +22,11 @@ export default function App({ services }: { services: PublicService[] }) {
   const { pathname, hash } = useLocation();
   const pages = useMemo(() => inventory(services), [services]);
   const matched = pages.get(pathname);
-  const page = matched || { ...missing(pathname), component: "CmsPage" };
+  const page =
+    matched ||
+    (pathname === "/blogs"
+      ? { ...missing(pathname), component: "BlogsPage" }
+      : { ...missing(pathname), component: "CmsPage" });
   if (!views.has(page.component))
     views.set(page.component, lazy(modules["./pages/" + page.component + ".tsx"]));
   const View = views.get(page.component)!;

@@ -1,0 +1,314 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, BookOpen, Calendar, Sparkles } from "lucide-react";
+import { getCmsManifest, getCmsPage, type CmsPageResponse } from "../lib/cms";
+
+interface BlogPostItem {
+  path: string;
+  title: string;
+  summary: string;
+  featuredImage?: string;
+  featuredAlt?: string;
+  category: string;
+  html?: string;
+}
+
+export default function BlogsPage() {
+  const [posts, setPosts] = useState<BlogPostItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedPost, setSelectedPost] = useState<BlogPostItem | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      setLoading(true);
+      const manifest = await getCmsManifest();
+      const postRoutes = (manifest?.routes || []).filter(
+        (r) => r.kind === "post" || r.path.startsWith("/blogs")
+      );
+
+      const loaded: BlogPostItem[] = [];
+      for (const route of postRoutes.slice(0, 12)) {
+        const page: CmsPageResponse | null = await getCmsPage(route.path);
+        if (!page?.document) continue;
+        const doc = page.document as CmsPageResponse["document"] & {
+          data?: { featuredImage?: string; featuredAlt?: string; summary?: string };
+        };
+        const htmlSection = (doc.sections || []).find((s) => s.component === "rich_text");
+        loaded.push({
+          path: route.path,
+          title: doc.title || route.title || "Finsocap Insights",
+          summary:
+            doc.data?.summary ||
+            "Expert guides on GST registration, income tax filing, and business compliance in India.",
+          featuredImage: doc.data?.featuredImage,
+          featuredAlt: doc.data?.featuredAlt || doc.title || "Finsocap Blog",
+          category: "Compliance & Tax",
+          html: htmlSection?.props?.html ? String(htmlSection.props.html) : undefined,
+        });
+      }
+
+      if (!active) return;
+      setPosts(loaded);
+      setLoading(false);
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (selectedPost) {
+    return (
+      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
+        <button
+          type="button"
+          onClick={() => setSelectedPost(null)}
+          className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+        >
+          ← Back to all blogs
+        </button>
+
+        <header className="space-y-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">
+            {selectedPost.category}
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">
+            {selectedPost.title}
+          </h1>
+          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+            {selectedPost.summary}
+          </p>
+          {selectedPost.featuredImage && (
+            <img
+              src={selectedPost.featuredImage}
+              alt={selectedPost.featuredAlt || selectedPost.title}
+              className="w-full max-h-[420px] object-cover rounded-2xl border border-slate-200"
+            />
+          )}
+        </header>
+
+        {selectedPost.html && (
+          <div
+            className="prose prose-slate max-w-none prose-headings:font-bold prose-a:text-blue-600"
+            dangerouslySetInnerHTML={{ __html: selectedPost.html }}
+          />
+        )}
+      </article>
+    );
+  }
+
+  const lead = posts[0];
+  const latest = posts.slice(0, 7);
+  const featured = posts.slice(0, 4);
+  const mostRead = posts.slice(0, 4);
+
+  return (
+    <div className="bg-[#f8fafc] min-h-screen">
+      {/* Editorial Header */}
+      <section className="bg-gradient-to-br from-[#070B1A] via-[#172554] to-[#1e3a8a] text-white py-10 sm:py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-teal-200">
+              <Sparkles className="w-3.5 h-3.5 text-[#14B8A6]" />
+              Finsocap Insights
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
+              Financial, Tax &amp; Compliance Blogs
+            </h1>
+            <p className="text-sm sm:text-base text-slate-200 max-w-2xl">
+              Practical guides on GST, ITR, business registrations, and partner growth across India.
+            </p>
+          </div>
+          <Link
+            to="/services"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#070B1A] text-xs font-extrabold shrink-0 transition-colors"
+          >
+            Explore Services
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+        {loading ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-pulse">
+            <div className="lg:col-span-8 h-96 bg-slate-200 rounded-2xl" />
+            <div className="lg:col-span-4 h-96 bg-slate-200 rounded-2xl" />
+          </div>
+        ) : posts.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+            <BookOpen className="w-8 h-8 text-blue-600 mx-auto" />
+            <h2 className="text-xl font-bold text-slate-900">Articles Coming Soon</h2>
+            <p className="text-sm text-slate-600 max-w-md mx-auto">
+              Publish your first blog post in the Finsocap CRM and it will appear here automatically.
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* Top Split: Lead Story (8 cols) + Latest Sidebar (4 cols) */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {lead && (
+                <div
+                  onClick={() => setSelectedPost(lead)}
+                  className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer group"
+                >
+                  {lead.featuredImage && (
+                    <div className="aspect-[16/9] w-full overflow-hidden bg-slate-100">
+                      <img
+                        src={lead.featuredImage}
+                        alt={lead.featuredAlt || lead.title}
+                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                      />
+                    </div>
+                  )}
+                  <div className="p-6 sm:p-8 space-y-3">
+                    <div className="flex items-center gap-3 text-xs font-bold text-blue-600">
+                      <span>{lead.category}</span>
+                      <span className="text-slate-300">•</span>
+                      <span className="inline-flex items-center gap-1 text-slate-500 font-medium">
+                        <Calendar className="w-3.5 h-3.5" />
+                        Featured Guide
+                      </span>
+                    </div>
+                    <h2 className="text-2xl sm:text-3xl font-black text-slate-900 group-hover:text-blue-700 transition-colors leading-tight">
+                      {lead.title}
+                    </h2>
+                    <p className="text-sm sm:text-base text-slate-600 leading-relaxed line-clamp-3">
+                      {lead.summary}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Latest Sidebar */}
+              <aside className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+                <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 pb-3 border-b border-slate-100">
+                  Latest
+                </h3>
+                <div className="divide-y divide-slate-100">
+                  {latest.map((item, idx) => (
+                    <button
+                      key={`${item.path}-${idx}`}
+                      type="button"
+                      onClick={() => setSelectedPost(item)}
+                      className="w-full text-left py-3.5 first:pt-3 last:pb-1 group cursor-pointer"
+                    >
+                      <p className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                        {item.title}
+                      </p>
+                      <p className="text-[11px] text-slate-500 mt-1">{item.category}</p>
+                    </button>
+                  ))}
+                </div>
+              </aside>
+            </section>
+
+            {/* Featured 4-Column Grid */}
+            <section className="space-y-5">
+              <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h2 className="text-xl font-black text-slate-900">Featured</h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {featured.map((item, idx) => (
+                  <div
+                    key={`${item.path}-feat-${idx}`}
+                    onClick={() => setSelectedPost(item)}
+                    className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer group flex flex-col"
+                  >
+                    {item.featuredImage && (
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100">
+                        <img
+                          src={item.featuredImage}
+                          alt={item.featuredAlt || item.title}
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                          loading="lazy"
+                        />
+                      </div>
+                    )}
+                    <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
+                      <div className="space-y-1.5">
+                        <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs text-slate-600 line-clamp-2">{item.summary}</p>
+                      </div>
+                      <p className="text-[11px] font-semibold text-blue-600 pt-1">{item.category}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Bottom Split: Spotlight (8 cols) + Most Read (4 cols) */}
+            {lead && (
+              <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div className="lg:col-span-8 space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <h2 className="text-xl font-black text-slate-900">Compliance &amp; Tax</h2>
+                    <Link
+                      to="/services"
+                      className="text-xs font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
+                    >
+                      All services <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                  <div
+                    onClick={() => setSelectedPost(lead)}
+                    className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer grid grid-cols-1 sm:grid-cols-2 group"
+                  >
+                    {lead.featuredImage && (
+                      <div className="aspect-[16/10] sm:aspect-auto w-full h-full overflow-hidden bg-slate-100">
+                        <img
+                          src={lead.featuredImage}
+                          alt={lead.featuredAlt || lead.title}
+                          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                          loading="lazy"
+                        />
+                      </div>
+                    )}
+                    <div className="p-6 flex flex-col justify-center space-y-3">
+                      <h3 className="text-lg sm:text-xl font-black text-slate-900 group-hover:text-blue-600 transition-colors">
+                        {lead.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 line-clamp-3">{lead.summary}</p>
+                      <span className="text-xs font-bold text-blue-600 inline-flex items-center gap-1">
+                        Read article <ArrowRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <aside className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+                  <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 pb-3 border-b border-slate-100">
+                    Most read
+                  </h3>
+                  <div className="divide-y divide-slate-100">
+                    {mostRead.map((item, idx) => (
+                      <button
+                        key={`${item.path}-mr-${idx}`}
+                        type="button"
+                        onClick={() => setSelectedPost(item)}
+                        className="w-full text-left py-3.5 first:pt-3 last:pb-1 flex items-start gap-3 group cursor-pointer"
+                      >
+                        <span className="text-sm font-black text-blue-600 w-5 shrink-0">
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                            {item.title}
+                          </p>
+                          <p className="text-[11px] text-slate-500 mt-0.5">{item.category}</p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </aside>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
