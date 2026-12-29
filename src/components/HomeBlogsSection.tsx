@@ -76,7 +76,62 @@ export default function HomeBlogsSection() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* MOBILE-ONLY: Latest Hero + Horizontal Cards */}
+        <div className="md:hidden space-y-4">
+          {posts[0] && (
+            <Link
+              to={posts[0].url}
+              className="block bg-[#f8fafc] rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs"
+            >
+              {posts[0].featuredImage && (
+                <div className="relative bg-slate-50 border-b border-slate-100">
+                  <img
+                    src={posts[0].featuredImage}
+                    alt={posts[0].featuredAlt || posts[0].title}
+                    loading="lazy"
+                    className="w-full h-auto object-contain"
+                  />
+                  <span className="absolute top-3 left-3 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-600 text-white">
+                    {posts[0].category}
+                  </span>
+                </div>
+              )}
+              <div className="p-4 space-y-1.5">
+                <h3 className="text-base font-black text-slate-900 line-clamp-2 leading-snug">
+                  {posts[0].title}
+                </h3>
+                <p className="text-xs text-slate-600 line-clamp-2">{posts[0].summary}</p>
+              </div>
+            </Link>
+          )}
+          <div className="space-y-3">
+            {posts.slice(1).map((post) => (
+              <Link
+                key={post.url}
+                to={post.url}
+                className="flex items-center gap-3.5 bg-[#f8fafc] rounded-2xl border border-slate-200/80 p-3"
+              >
+                {post.featuredImage && (
+                  <div className="w-24 h-20 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 shrink-0 flex items-center justify-center">
+                    <img
+                      src={post.featuredImage}
+                      alt={post.featuredAlt || post.title}
+                      loading="lazy"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1 space-y-1">
+                  <span className="text-[10px] font-bold text-blue-600 uppercase">{post.category}</span>
+                  <h3 className="text-sm font-bold text-slate-900 line-clamp-2 leading-snug">{post.title}</h3>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* DESKTOP: 4-Column Grid */}
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {posts.map((post) => (
             <Link
               key={post.url}

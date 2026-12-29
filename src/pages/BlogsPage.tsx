@@ -33,6 +33,7 @@ export default function BlogsPage() {
 
   const [copied, setCopied] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [activeCat, setActiveCat] = useState("All");
   const formatted = useMemo(() => formatBlogHtml(selectedPost?.html || ""), [selectedPost?.html]);
 
   useEffect(() => {
@@ -47,9 +48,9 @@ export default function BlogsPage() {
     async function load() {
       setLoading(true);
       const manifest = await getCmsManifest();
-      const postRoutes = (manifest?.routes || []).filter(
-        (r) => r.kind === "post" || r.path.startsWith("/blogs")
-      );
+      const postRoutes = (manifest?.routes || [])
+        .filter((r) => r.kind === "post" || r.path.startsWith("/blogs"))
+        .sort((a, b) => (b.revision || 0) - (a.revision || 0));
 
       const loaded: BlogPostItem[] = [];
       for (const route of postRoutes.slice(0, 12)) {
@@ -355,6 +356,95 @@ export default function BlogsPage() {
           </div>
         ) : (
           <>
+            {/* MOBILE-ONLY APP-STYLE VIEW (Latest hero card + category pills + horizontal cards) */}
+            <div className="md:hidden space-y-6">
+              {lead && (
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <h2 className="text-base font-black text-slate-900">Latest Guide</h2>
+                    <span className="text-xs font-bold text-blue-600">{posts.length} articles</span>
+                  </div>
+                  <div
+                    onClick={() => setSelectedPost(lead)}
+                    className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm cursor-pointer active:scale-[0.99] transition"
+                  >
+                    {lead.featuredImage && (
+                      <div className="relative bg-slate-50">
+                        <img
+                          src={lead.featuredImage}
+                          alt={lead.featuredAlt || lead.title}
+                          className="w-full h-auto object-contain"
+                        />
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-bold shadow-xs">
+                          {lead.category}
+                        </span>
+                      </div>
+                    )}
+                    <div className="p-4 space-y-1.5">
+                      <h3 className="text-base font-black text-slate-900 leading-snug line-clamp-2">
+                        {lead.title}
+                      </h3>
+                      <p className="text-xs text-slate-500 line-clamp-2">{lead.summary}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Category Pills */}
+              <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4">
+                {["All", ...Array.from(new Set(posts.map((p) => p.category)))].map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setActiveCat(cat)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+                      activeCat === cat
+                        ? "bg-blue-600 text-white"
+                        : "bg-white border border-slate-200 text-slate-600"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              {/* More Blogs Horizontal List */}
+              <div className="space-y-3">
+                <h2 className="text-base font-black text-slate-900">More Articles</h2>
+                {posts
+                  .filter((p) => activeCat === "All" || p.category === activeCat)
+                  .map((item) => (
+                    <div
+                      key={item.path}
+                      onClick={() => setSelectedPost(item)}
+                      className="bg-white rounded-2xl border border-slate-200/80 p-3 flex items-center gap-3.5 shadow-xs active:scale-[0.99] transition cursor-pointer"
+                    >
+                      {item.featuredImage && (
+                        <div className="w-24 h-20 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 shrink-0 flex items-center justify-center">
+                          <img
+                            src={item.featuredImage}
+                            alt={item.featuredAlt || item.title}
+                            loading="lazy"
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wide">
+                          {item.category}
+                        </span>
+                        <h3 className="text-sm font-bold text-slate-900 leading-snug line-clamp-2">
+                          {item.title}
+                        </h3>
+                        <p className="text-[11px] text-slate-400">Finsocap Insights</p>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+
+            {/* DESKTOP VIEW (unchanged) */}
+            <div className="hidden md:block space-y-12">
             {/* Top Split: Lead Story (8 cols) + Latest Sidebar (4 cols) */}
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {lead && (
@@ -515,6 +605,7 @@ export default function BlogsPage() {
                 </aside>
               </section>
             )}
+            </div>
           </>
         )}
       </div>
