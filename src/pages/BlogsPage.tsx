@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, BookOpen, Calendar, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Calendar, ChevronDown, Clock, Link2, Check, Share2, Sparkles } from "lucide-react";
 import { getCmsManifest, getCmsPage, type CmsPageResponse } from "../lib/cms";
+import { formatBlogHtml } from "../lib/blogFormat";
 
 interface BlogPostItem {
   path: string;
@@ -29,10 +30,15 @@ export default function BlogsPage() {
     navigate(post ? toBlogUrl(post.path) : "/blogs");
   };
 
+  const [copied, setCopied] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const formatted = useMemo(() => formatBlogHtml(selectedPost?.html || ""), [selectedPost?.html]);
+
   useEffect(() => {
     document.title = selectedPost
       ? `${selectedPost.title} | Finsocap`
       : "Financial, Tax & Compliance Blogs | Finsocap";
+    setOpenFaq(0);
   }, [selectedPost]);
 
   useEffect(() => {
@@ -49,7 +55,7 @@ export default function BlogsPage() {
         const page: CmsPageResponse | null = await getCmsPage(route.path);
         if (!page?.document) continue;
         const doc = page.document as CmsPageResponse["document"] & {
-          data?: { featuredImage?: string; featuredAlt?: string; summary?: string };
+          data?: { featuredImage?: string; featuredAlt?: string; summary?: string; category?: string };
         };
         const htmlSection = (doc.sections || []).find((s) => s.component === "rich_text");
         loaded.push({
@@ -60,7 +66,7 @@ export default function BlogsPage() {
             "Expert guides on GST registration, income tax filing, and business compliance in India.",
           featuredImage: doc.data?.featuredImage,
           featuredAlt: doc.data?.featuredAlt || doc.title || "Finsocap Blog",
-          category: "Compliance & Tax",
+          category: doc.data?.category || "Compliance & Tax",
           html: htmlSection?.props?.html ? String(htmlSection.props.html) : undefined,
         });
       }
@@ -110,9 +116,34 @@ export default function BlogsPage() {
                       <p className="text-slate-500">Tax &amp; Compliance Specialists</p>
                     </div>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-bold">
-                    {selectedPost.category}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 text-slate-500 font-medium">
+                      <Clock className="w-3.5 h-3.5" /> {formatted.readMinutes} min read
+                    </span>
+                    <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-bold">
+                      {selectedPost.category}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(window.location.href);
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 2000);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium cursor-pointer"
+                    >
+                      {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Link2 className="w-3.5 h-3.5" />}
+                      {copied ? "Copied" : "Copy link"}
+                    </button>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(`${selectedPost.title} - ${typeof window !== "undefined" ? window.location.href : ""}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-medium"
+                    >
+                      <Share2 className="w-3.5 h-3.5" /> Share
+                    </a>
+                  </div>
                 </div>
 
                 {selectedPost.featuredImage && (
@@ -131,16 +162,62 @@ export default function BlogsPage() {
                 )}
               </header>
 
-              {selectedPost.html && (
+              {formatted.html && (
                 <div
-                  className="prose prose-slate max-w-none prose-headings:font-bold prose-headings:text-slate-900 prose-a:text-blue-600 prose-blockquote:border-l-blue-600 prose-blockquote:bg-slate-50 prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:rounded-r-xl"
-                  dangerouslySetInnerHTML={{ __html: selectedPost.html }}
+                  className="text-slate-700 text-[16px] leading-[1.8] space-y-4 [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-slate-900 [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:scroll-mt-24 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-slate-900 [&_h3]:mt-6 [&_h3]:mb-2 [&_p]:leading-[1.8] [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2 [&_ul]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-2 [&_ol]:my-4 [&_li]:text-slate-700 [&_strong]:text-slate-900 [&_strong]:font-semibold [&_a]:text-blue-600 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-blue-800 [&_blockquote]:border-l-4 [&_blockquote]:border-blue-600 [&_blockquote]:bg-blue-50/50 [&_blockquote]:py-3 [&_blockquote]:px-5 [&_blockquote]:rounded-r-xl [&_blockquote]:my-6 [&_blockquote]:text-slate-800 [&_hr]:my-8 [&_hr]:border-slate-200 [&_.blog-table-wrap]:overflow-x-auto [&_.blog-table-wrap]:my-6 [&_.blog-table-wrap]:rounded-xl [&_.blog-table-wrap]:border [&_.blog-table-wrap]:border-slate-200 [&_table]:w-full [&_table]:text-sm [&_table]:border-collapse [&_th]:bg-slate-50 [&_th]:text-slate-900 [&_th]:font-bold [&_th]:px-4 [&_th]:py-3 [&_th]:text-left [&_th]:border-b [&_th]:border-slate-200 [&_td]:px-4 [&_td]:py-3 [&_td]:border-b [&_td]:border-slate-100 [&_tr:last-child_td]:border-b-0 [&_tr:nth-child(even)_td]:bg-slate-50/40"
+                  dangerouslySetInnerHTML={{ __html: formatted.html }}
                 />
+              )}
+
+              {formatted.faqs.length > 0 && (
+                <section className="pt-8 mt-8 border-t border-slate-200 space-y-3">
+                  <h2 className="text-2xl font-extrabold text-slate-900 mb-4">Frequently Asked Questions</h2>
+                  {formatted.faqs.map((faq, idx) => {
+                    const isOpen = openFaq === idx;
+                    return (
+                      <div key={idx} className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/40">
+                        <button
+                          type="button"
+                          onClick={() => setOpenFaq(isOpen ? null : idx)}
+                          className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:bg-slate-50 cursor-pointer"
+                        >
+                          <span>{faq.question}</span>
+                          <ChevronDown className={`w-4 h-4 shrink-0 text-slate-500 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                        </button>
+                        {isOpen && (
+                          <div
+                            className="px-5 pb-4 text-sm text-slate-600 leading-relaxed [&_a]:text-blue-600 [&_a]:underline"
+                            dangerouslySetInnerHTML={{ __html: faq.answer }}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </section>
               )}
             </article>
 
             {/* Right: Editorial Sidebar (4 cols) */}
-            <aside className="lg:col-span-4 space-y-6">
+            <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+              {formatted.toc.length > 0 && (
+                <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 pb-3 border-b border-slate-100">
+                    In this article
+                  </h3>
+                  <ul className="mt-3 space-y-2 text-sm">
+                    {formatted.toc.map((item) => (
+                      <li key={item.id}>
+                        <a
+                          href={`#${item.id}`}
+                          className="text-slate-600 hover:text-blue-600 transition-colors block leading-snug"
+                        >
+                          {item.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {sidebarLatest.length > 0 && (
                 <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
