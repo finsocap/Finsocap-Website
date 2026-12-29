@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, BookOpen, Calendar, ChevronDown, Clock, Link2, Check, Share2, Sparkles } from "lucide-react";
 import { getCmsManifest, getCmsPage, type CmsPageResponse } from "../lib/cms";
 import { formatBlogHtml } from "../lib/blogFormat";
+import BlogServiceForm from "../components/BlogServiceForm";
 
 interface BlogPostItem {
   path: string;
@@ -199,6 +200,11 @@ export default function BlogsPage() {
 
             {/* Right: Editorial Sidebar (4 cols) */}
             <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+              <BlogServiceForm
+                title={selectedPost.title}
+                category={selectedPost.category}
+                summary={selectedPost.summary}
+              />
               {formatted.toc.length > 0 && (
                 <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
                   <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 pb-3 border-b border-slate-100">
