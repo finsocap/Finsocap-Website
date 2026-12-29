@@ -82,10 +82,16 @@ export async function respond(req, res, app, load, template, route) {
     if (replacement) return redirect(replacement);
     try {
       const cmsBase = (process.env.VITE_CMS_BASE_URL || "https://crm.finsocap.com/cms/v1/public").replace(/\/+$/, "");
-      const cmsRes = await fetch(`${cmsBase}/page?path=${encodeURIComponent(key)}`, {
+      let cmsRes = await fetch(`${cmsBase}/page?path=${encodeURIComponent(key)}`, {
         headers: { Accept: "application/json" },
         signal: AbortSignal.timeout(4000),
       });
+      if (!cmsRes.ok && key.startsWith("/blogs/")) {
+        cmsRes = await fetch(`${cmsBase}/page?path=${encodeURIComponent(key.slice(6))}`, {
+          headers: { Accept: "application/json" },
+          signal: AbortSignal.timeout(4000),
+        });
+      }
       if (cmsRes.ok) {
         const cms = await cmsRes.json();
         if (cms?.redirect?.destination) {
@@ -94,20 +100,52 @@ export async function respond(req, res, app, load, template, route) {
         }
         if (cms?.document) {
           const h = cms.head || {};
-          const title = app.escapeHtml(h.title || cms.document.title || "Finsocap");
-          const desc = app.escapeHtml(h.description || "");
-          const canonical = app.escapeHtml(h.canonical || app.origin + key);
+          const docData = cms.document.data || {};
+          const rawTitle = h.title || cms.document.title || "Finsocap";
+          const rawDesc = h.description || docData.summary || "";
+          const rawCanonical = h.canonical || app.origin + key;
+          const rawImg =
+            docData.featuredImage ||
+            (cms.document.sections || []).find((s) => s.component === "image")?.props?.url ||
+            `${app.origin}/images/Finsocap_logo.png`;
+          const title = app.escapeHtml(rawTitle);
+          const desc = app.escapeHtml(rawDesc);
+          const canonical = app.escapeHtml(rawCanonical);
+          const img = app.escapeHtml(rawImg);
+          const imgAlt = app.escapeHtml(docData.featuredAlt || rawTitle);
           const robots = app.escapeHtml(h.robots || "index,follow");
           const cmsPage = {
             ...app.missing(path),
-            kind: "page",
-            title: h.title || cms.document.title || "Finsocap",
-            description: h.description || "",
-            canonical: h.canonical || app.origin + key,
+            kind: "blogs",
+            title: rawTitle,
+            description: rawDesc,
+            canonical: rawCanonical,
             indexable: !robots.includes("noindex"),
           };
           let rendered = await app.render(cmsPage, list, template);
-          rendered = rendered.replace("</head>", `<meta name="robots" content="${robots}" data-seo="cms" />\n<link rel="canonical" href="${canonical}" data-seo="cms" />\n${desc ? `<meta name="description" content="${desc}" data-seo="cms" />\n` : ""}<title>${title}</title>\n</head>`);
+          rendered = rendered.replace(/<meta[^>]+property="og:[^"]+"[^>]*>/gi, "");
+          rendered = rendered.replace(/<meta[^>]+name="twitter:[^"]+"[^>]*>/gi, "");
+          const ogTags = [
+            `<meta name="robots" content="${robots}" data-seo="cms" />`,
+            `<link rel="canonical" href="${canonical}" data-seo="cms" />`,
+            desc ? `<meta name="description" content="${desc}" data-seo="cms" />` : "",
+            `<meta property="og:type" content="${cms.route?.kind === "post" ? "article" : "website"}" data-seo="cms" />`,
+            `<meta property="og:site_name" content="Finsocap" data-seo="cms" />`,
+            `<meta property="og:title" content="${title}" data-seo="cms" />`,
+            desc ? `<meta property="og:description" content="${desc}" data-seo="cms" />` : "",
+            `<meta property="og:url" content="${canonical}" data-seo="cms" />`,
+            `<meta property="og:image" content="${img}" data-seo="cms" />`,
+            `<meta property="og:image:alt" content="${imgAlt}" data-seo="cms" />`,
+            `<meta name="twitter:card" content="summary_large_image" data-seo="cms" />`,
+            `<meta name="twitter:title" content="${title}" data-seo="cms" />`,
+            desc ? `<meta name="twitter:description" content="${desc}" data-seo="cms" />` : "",
+            `<meta name="twitter:image" content="${img}" data-seo="cms" />`,
+            cms.document.seo?.graph_patch?.["@type"]
+              ? `<script type="application/ld+json" data-seo="cms">${JSON.stringify(cms.document.seo.graph_patch).replace(/</g, "\\u003c")}</script>`
+              : "",
+            `<title>${title}</title>`,
+          ].filter(Boolean).join("\n");
+          rendered = rendered.replace("</head>", `${ogTags}\n</head>`);
           return end(200, html, rendered, true);
         }
       }
