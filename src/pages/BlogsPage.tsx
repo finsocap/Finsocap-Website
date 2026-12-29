@@ -152,7 +152,7 @@ export default function BlogsPage() {
                     <img
                       src={selectedPost.featuredImage}
                       alt={selectedPost.featuredAlt || selectedPost.title}
-                      className="w-full max-h-[460px] object-cover rounded-2xl border border-slate-200"
+                      className="w-full h-auto object-contain rounded-2xl border border-slate-200 bg-slate-50"
                     />
                     {selectedPost.featuredAlt && (
                       <figcaption className="text-xs text-slate-500">
@@ -363,11 +363,11 @@ export default function BlogsPage() {
                   className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer group"
                 >
                   {lead.featuredImage && (
-                    <div className="aspect-[16/9] w-full overflow-hidden bg-slate-100">
+                    <div className="w-full overflow-hidden bg-slate-50">
                       <img
                         src={lead.featuredImage}
                         alt={lead.featuredAlt || lead.title}
-                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                        className="w-full h-auto object-contain group-hover:scale-[1.02] transition-transform duration-300"
                       />
                     </div>
                   )}
@@ -426,11 +426,11 @@ export default function BlogsPage() {
                     className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer group flex flex-col"
                   >
                     {item.featuredImage && (
-                      <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100">
+                      <div className="w-full overflow-hidden bg-slate-50">
                         <img
                           src={item.featuredImage}
                           alt={item.featuredAlt || item.title}
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                          className="w-full h-auto object-contain group-hover:scale-[1.03] transition-transform duration-300"
                           loading="lazy"
                         />
                       </div>
@@ -467,11 +467,11 @@ export default function BlogsPage() {
                     className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer grid grid-cols-1 sm:grid-cols-2 group"
                   >
                     {lead.featuredImage && (
-                      <div className="aspect-[16/10] sm:aspect-auto w-full h-full overflow-hidden bg-slate-100">
+                      <div className="w-full overflow-hidden bg-slate-50 flex items-center">
                         <img
                           src={lead.featuredImage}
                           alt={lead.featuredAlt || lead.title}
-                          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                          className="w-full h-auto object-contain group-hover:scale-[1.02] transition-transform duration-300"
                           loading="lazy"
                         />
                       </div>

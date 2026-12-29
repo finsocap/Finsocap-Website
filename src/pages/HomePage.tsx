@@ -29,6 +29,7 @@ import { useServices } from "../services/api";
 import { useAppModal } from "../context/AppModalContext";
 import AppShowcaseSection from "../components/AppShowcaseSection";
 import { trackEvent } from "../utils/analytics";
+import HomeBlogsSection from "../components/HomeBlogsSection";
 
 const PARTNER_PERSONAS = [
   {
@@ -965,6 +966,9 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* LATEST BLOGS (4 LATEST FROM CMS) */}
+      <HomeBlogsSection />
 
       {/* 8. FINAL CONVERSION BANNER */}
       <section id="download" className="pb-16 lg:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
