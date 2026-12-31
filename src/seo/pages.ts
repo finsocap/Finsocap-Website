@@ -5,22 +5,37 @@ export const pages: Record<string, [string, string, string]> = {
   "/": [
     "HomePage",
     "Finsocap | Financial, Tax & Legal Services in India",
-    "Explore GST registration, income tax filing, business registration and compliance services with Finsocap. Discover our services or become a business partner.",
-  ],
-  "/about": [
-    "AboutPage",
-    "About Finsocap | Our Company, Mission & Vision",
-    "Learn about Finsocap, our mission, our partner network and how we help individuals and businesses access financial, taxation and compliance services.",
+    "Access 100+ financial, tax and legal services across India. Get help with GST, ITR, business registration and compliance, or become a Finsocap Partner.",
   ],
   "/services": [
     "ServicesPage",
-    "Financial, Tax & Business Services in India | Finsocap",
-    "Explore GST, income tax, accounting, business registration, legal and compliance services for individuals and businesses across India.",
+    "Financial, Tax & Legal Services Online | Finsocap",
+    "Explore 100+ financial, taxation, legal and business compliance services. Find reliable solutions for individuals, entrepreneurs and businesses.",
+  ],
+  "/become-a-partner": [
+    "BecomePartnerPage",
+    "Become a Finsocap Partner | Grow Your Business",
+    "Grow your business with Finsocap. Offer financial, tax and legal services to your customers and earn upfront commissions as a service partner.",
+  ],
+  "/partner-login": [
+    "PartnerLoginPage",
+    "Partner Login | Finsocap Partner Dashboard",
+    "Access your Finsocap Partner Dashboard, manage customers, submit service requests, track applications and monitor your business performance.",
+  ],
+  "/about": [
+    "AboutPage",
+    "About Finsocap | Financial & Business Service Platform",
+    "Discover how Finsocap makes financial, tax and legal services accessible to individuals, businesses and local service partners across India.",
+  ],
+  "/blogs": [
+    "BlogsPage",
+    "Finance, Tax & Business Blogs | Finsocap",
+    "Stay informed with expert insights, practical guides and updates on taxation, finance, business registration and regulatory compliance in India.",
   ],
   "/contact": [
     "ContactPage",
-    "Contact Finsocap | Customer Support & Business Enquiries",
-    "Contact Finsocap for service assistance, business enquiries, partnership opportunities and support from our team in Ghaziabad.",
+    "Contact Finsocap | Customer & Partner Support",
+    "Connect with Finsocap for financial service assistance, business enquiries, partnership opportunities and dedicated customer support across India.",
   ],
   "/delete-account": [
     "DeleteAccountPage",
@@ -222,7 +237,7 @@ export function graph(p: Page, list: PublicService[]) {
       ? "AboutPage"
       : p.path === "/contact"
         ? "ContactPage"
-        : p.items || p.path === "/services" || p.path === "/resources"
+        : p.items || p.path === "/services" || p.path === "/resources" || p.path === "/blogs"
           ? "CollectionPage"
           : "WebPage";
   const items = p.items || (p.path === "/services" ? list : undefined);

@@ -27,10 +27,9 @@ export default function Footer() {
             alt="Finsocap"
             className="h-9 w-auto object-contain"
           />
-          <p className="text-xs text-slate-400 leading-relaxed">
-            Finsocap is India&apos;s B2B2C financial, tax, and compliance partner network. We empower local
-            entrepreneurs, CSC operators, and consultants to deliver 100+ corporate-grade services with
-            upfront partner margins.
+          <p data-nosnippet className="text-xs text-slate-400 leading-relaxed">
+            Finsocap is an Indian financial, taxation, legal and business compliance platform serving
+            individuals, businesses and local service partners across India.
           </p>
           <div className="space-y-2 text-xs text-slate-400 pt-1">
             <div className="flex items-start gap-2">
@@ -78,8 +77,18 @@ export default function Footer() {
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-white">Company</h2>
           <ul className="space-y-2 text-xs text-slate-400">
             <li>
-              <Link to="/" className="hover:text-white transition-colors">
-                Home
+              <Link to="/services" className="hover:text-white transition-colors">
+                Our Services
+              </Link>
+            </li>
+            <li>
+              <Link to="/become-a-partner" className="hover:text-white transition-colors">
+                Become a Partner
+              </Link>
+            </li>
+            <li>
+              <Link to="/partner-login" className="hover:text-white transition-colors">
+                Partner Login
               </Link>
             </li>
             <li>
@@ -88,8 +97,8 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <Link to="/services" className="hover:text-white transition-colors">
-                Services
+              <Link to="/blogs" className="hover:text-white transition-colors">
+                Blogs &amp; Resources
               </Link>
             </li>
             <li>

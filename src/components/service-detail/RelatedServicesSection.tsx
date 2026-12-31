@@ -13,15 +13,17 @@ export default function RelatedServicesSection({
 }) {
   if (!services || services.length === 0) return null;
 
+  const cleanCategory = category.replace(/\s+services$/i, "");
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-lg sm:text-xl font-bold text-slate-900">Related {category} Services</h2>
+        <h2 className="text-lg sm:text-xl font-bold text-slate-900">Related {cleanCategory} Services</h2>
         <Link
           to={categoryPath}
           className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 shrink-0"
         >
-          <span>View all {category} services</span>
+          <span>View all {cleanCategory} services</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
