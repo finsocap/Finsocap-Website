@@ -5,9 +5,10 @@ export const redirects: Record<string, string> = {
   "/terms-of-use": "/terms-and-conditions",
   "/how-it-works": "/#how-it-works",
   "/faqs": "/#frequently-asked-questions",
-  "/partner": "/#partner-benefits",
-  "/franchise": "/#partner-benefits",
-  "/franchise-partner": "/#partner-benefits",
+  "/partner": "/become-a-partner",
+  "/franchise": "/become-a-partner",
+  "/franchise-partner": "/become-a-partner",
+  "/blog": "/blogs",
   "/login": "https://partners.finsocap.com/login",
 };
 export const categoriesMoved: Record<string, string> = {
@@ -42,7 +43,6 @@ export const review = [
   "/service-associate",
   "/services/tax-consultancy",
   "/services/compliance-documentation",
-  "/blog",
   ...[
     "direct-vs-regular-mutual-funds-compounding",
     "health-insurance-super-top-up-1cr-guide",

@@ -244,7 +244,7 @@ export function graph(p: Page, list: PublicService[]) {
   const graph: object[] = [
     {
       ...org,
-      "@type": "Organization",
+      "@type": ["Organization", "ProfessionalService"],
       name: "Finsocap",
       url: origin + "/",
       description:
@@ -305,6 +305,16 @@ export function graph(p: Page, list: PublicService[]) {
       url: canonical,
       description: lang === "hi-IN" ? s.hi!.overview : s.description,
       image: origin + (s.image || socialPath(p)),
+      ...(s.startingClientPrice
+        ? {
+            offers: {
+              "@type": "Offer",
+              price: s.startingClientPrice,
+              priceCurrency: "INR",
+              url: canonical,
+            },
+          }
+        : {}),
     });
   if (items)
     graph.push({

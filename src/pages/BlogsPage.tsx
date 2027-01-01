@@ -486,19 +486,32 @@ export default function BlogsPage() {
                   Latest
                 </h3>
                 <div className="divide-y divide-slate-100">
-                  {latest.map((item, idx) => (
-                    <button
-                      key={`${item.path}-${idx}`}
-                      type="button"
-                      onClick={() => setSelectedPost(item)}
-                      className="w-full text-left py-3.5 first:pt-3 last:pb-1 group cursor-pointer"
-                    >
-                      <p className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
-                        {item.title}
-                      </p>
-                      <p className="text-[11px] text-slate-500 mt-1">{item.category}</p>
-                    </button>
-                  ))}
+                  {latest.map((item, idx) =>
+                    item.path !== "/blogs" ? (
+                      <Link
+                        key={`${item.path}-${idx}`}
+                        to={item.path}
+                        className="block w-full text-left py-3.5 first:pt-3 last:pb-1 group"
+                      >
+                        <p className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                          {item.title}
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-1">{item.category}</p>
+                      </Link>
+                    ) : (
+                      <button
+                        key={`${item.path}-${idx}`}
+                        type="button"
+                        onClick={() => setSelectedPost(item)}
+                        className="w-full text-left py-3.5 first:pt-3 last:pb-1 group cursor-pointer"
+                      >
+                        <p className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                          {item.title}
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-1">{item.category}</p>
+                      </button>
+                    )
+                  )}
                 </div>
               </aside>
             </section>
